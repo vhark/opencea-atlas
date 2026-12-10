@@ -47,8 +47,15 @@ const METRIC_HELP = {
 
 function termHelp(label, explanation) {
   const details = el('details', null, 'term-help');
-  const summary = el('summary', 'i');
+  const summary = el('summary');
   summary.setAttribute('aria-label', `About ${label}`);
+  summary.insertAdjacentHTML('afterbegin', `
+    <svg width="19" height="19" viewBox="0 0 19 19" aria-hidden="true" focusable="false">
+      <circle cx="9.5" cy="9.5" r="9" fill="none" stroke="currentColor"/>
+      <circle cx="9.5" cy="5.5" r="1" fill="currentColor"/>
+      <path d="M9.5 8.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  `);
   details.append(summary, el('p', explanation));
   return details;
 }

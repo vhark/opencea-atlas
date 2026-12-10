@@ -530,16 +530,8 @@
   cursor: pointer;
   list-style: none;
   color: var(--ink);
-  font: 600 13px/1 Georgia, serif;
 }
-.term-help > summary::before {
-  content: "";
-  position: absolute;
-  width: 17px;
-  height: 17px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-}
+.term-help[open] > summary::before { content: none; }
 .term-help > summary::-webkit-details-marker { display: none; }
 .term-help > p, .trend-method > p {
   margin: 5px 0;
