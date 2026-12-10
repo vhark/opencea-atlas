@@ -85,7 +85,6 @@ const PRESETS = {
 const state = {
   theme: localStorage.getItem('opencea-theme') === 'light' ? 'light' : 'dark',
   activePreset: 'overview',
-  coolingSource: 'ghcnh',
   overlayAgstar: true,
   legendFilter: null,
   criteria: { ...PRESETS.overview },
@@ -97,8 +96,6 @@ const state = {
   usStatesGeo: null,
   usCountiesGeo: null,
   stations: null,
-  gridCells: null,
-  gridLoading: false,
   coolingZctaByCode: new Map(),
   biogasByFips: new Map(),
   biogasZctaByCode: new Map(),
@@ -189,13 +186,12 @@ function rebuildAndFilter() {
   if (!state.usCountiesGeo) return;
   const ds = {
     stations: state.stations,
-    gridCells: state.gridCells,
     biogasByFips: state.biogasByFips,
     agstarByFips: state.agstarByFips,
     nassByFips: state.nassByFips,
     ghSmokeByFips: state.ghSmokeByFips,
   };
-  const opts = { coolingSource: state.coolingSource, crop: state.criteria.crop };
+  const opts = { crop: state.criteria.crop };
   for (const feat of state.usCountiesGeo.features) {
     const joined = joinCountyRecord(feat.properties, ds, opts);
     if (joined) state.joinedCountyByFips.set(joined.fips, joined);
@@ -226,7 +222,7 @@ function rebuildAndFilter() {
   const filtering = hasActiveFilter();
   $('stage-title').textContent = filtering
     ? `Scenario Match Screen: ${fmtInt(matched.length)} Matching US Counties`
-    : `National Co-Location Screen (${state.criteria.crop === 'tomato' ? 'Tomato 20 C Td' : 'Lettuce 18 C Td'} · ${state.coolingSource === 'nasa' ? 'NASA MERRA-2' : 'NOAA GHCNh'})`;
+    : `National Co-Location Screen (${state.criteria.crop === 'tomato' ? 'Tomato 20 C Td' : 'Lettuce 18 C Td'} · NOAA GHCNh)`;
   $('shortlist-title').textContent = filtering
     ? `Matching Counties Shortlist (${fmtInt(matched.length)} total · showing top 25)`
     : 'Top 25 US Counties by Active Biogas Stream';
@@ -437,7 +433,7 @@ function renderInspector() {
   // Card 1: Cooling
   const coolCard = el('div', undefined, 'layer-card');
   const cHead = el('div', undefined, 'layer-card-head');
-  cHead.append(el('h3', '1. Cooling Siting'), makePill(cRec.coolingSource === 'nasa' ? 'NASA MERRA-2' : 'NOAA GHCNh', null, 'licence'));
+  cHead.append(el('h3', '1. Cooling Siting'), makePill('NOAA GHCNh', null, 'licence'));
   coolCard.append(cHead);
   if (cRec.coolingRec) {
     const cmp = el('div', undefined, 'crop-compare');
@@ -470,6 +466,8 @@ function renderInspector() {
     if (cRec.station) {
       coolCard.append(el('div', `Station: ${cRec.station.icao || cRec.station.id} (${cRec.station.name})`, 'loc-meta mono'));
     }
+  } else {
+    coolCard.append(el('p', 'No qualifying NOAA station data for this location.'));
   }
   panel.append(coolCard);
 
@@ -635,21 +633,6 @@ function exportCsv() {
   URL.revokeObjectURL(url);
 }
 
-async function ensureGridLoaded() {
-  if (state.gridCells || state.gridLoading) return;
-  state.gridLoading = true;
-  try {
-    const r = await fetch('../evaluator/map/data/grid-national.json');
-    if (r.ok) {
-      const doc = await r.json();
-      state.gridCells = doc.cells || {};
-      if (state.coolingSource === 'nasa') refreshAll();
-    }
-  } finally {
-    state.gridLoading = false;
-  }
-}
-
 function handleSearch(raw) {
   const q = String(raw || '').trim();
   const statusEl = $('search-status');
@@ -755,22 +738,6 @@ function bindEvents() {
   $('ov-agstar').addEventListener('change', (e) => {
     state.overlayAgstar = e.target.checked;
     renderMap();
-  });
-
-  $('source-toggle').addEventListener('click', async (e) => {
-    const btn = e.target.closest('button[data-source]');
-    if (!btn) return;
-    state.coolingSource = btn.dataset.source;
-    for (const b of $('source-toggle').querySelectorAll('button[data-source]')) {
-      b.setAttribute('aria-pressed', String(b.dataset.source === state.coolingSource));
-    }
-    if (state.coolingSource === 'nasa' && !state.gridCells) {
-      $('map-loading').textContent = 'Loading NASA POWER MERRA-2 grid...';
-      $('map-loading').hidden = false;
-      await ensureGridLoaded();
-      $('map-loading').hidden = true;
-    }
-    refreshAll();
   });
 
   $('btn-export-csv').addEventListener('click', exportCsv);
@@ -916,7 +883,6 @@ async function init() {
   renderLegend();
   refreshAll();
 
-  setTimeout(() => ensureGridLoaded(), 800);
 }
 
 init().catch((err) => {

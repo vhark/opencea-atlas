@@ -1,17 +1,12 @@
 /* US Greenhouse Cooling Siting Map interactive static viewer.
  * Zero runtime dependencies, zero build step, zero CDN scripts.
- * Supports dual weather bases:
- *  - Ground stations (NOAA NCEI GHCNh FM15 METAR observations, default)
- *  - Gridded reanalysis (NASA POWER MERRA-2 0.5 deg x 0.625 deg grid)
- * Renders US county/station overview or native MERRA-2 grid in overview mode and simplified
+ * Uses NOAA GHCNh surface observations to screen counties and
  * 2020 Census ZCTA5 polygons in state mode on an HTML5 Canvas Albers Equal-Area Conic projection. */
 
 import {SITING_CLASSES, SITING_CLASS_BY_ID, MODEL_VERSION, studentT90} from '../src/siting-map.js';
 
 const $ = id => document.getElementById(id);
 const DEG = Math.PI / 180;
-const HALF_LAT = 0.25;
-const HALF_LON = 0.3125;
 
 const STATE_NAMES = {
   AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
@@ -36,25 +31,21 @@ const TREND_METRICS = [
 
 const state = {
   theme: 'dark',
-  source: 'ghcnh', // 'ghcnh' (ground stations, default) | 'nasa' (MERRA-2 grid)
   crop: 'lettuce',
   layer: 'class',
   region: 'ALL',
   trendMetric: 'pi',
   filterClass: null,
   selectedZip: null,
-  selectedCellId: null,
   selectedStationId: null,
   selectedCounty: null,
   hoveredItem: null,
   manifest: null,
-  grid: null,
   stations: null,
   validation: null,
   zctaIndex: null,
   zctaByCode: new Map(),
   zctasByState: new Map(),
-  zctasByCell: new Map(),
   zctasByStation: new Map(),
   usStatesGeo: null,
   usCountiesGeo: null,
@@ -86,20 +77,8 @@ function el(tag, text, className) {
   return node;
 }
 
-function isGhcnh() {
-  return state.source === 'ghcnh' && Boolean(state.stations);
-}
-
-function activeDataset() {
-  return isGhcnh() ? state.stations : state.grid;
-}
-
-function recordForZcta(rec, src = state.source) {
-  if (!rec) return null;
-  if (src === 'ghcnh' && state.stations) {
-    return rec.stationId ? state.stations.stations[rec.stationId] || null : null;
-  }
-  return rec.gridId ? state.grid?.cells?.[rec.gridId] || null : null;
+function recordForZcta(rec) {
+  return state.stations?.stations[rec?.stationId] || null;
 }
 
 /* ---- Pure-JS Albers Equal-Area Conic Projection ---- */
@@ -146,14 +125,6 @@ function geoRings(geometry) {
   if (geometry.type === 'Polygon') return [geometry.coordinates];
   if (geometry.type === 'MultiPolygon') return geometry.coordinates;
   return [];
-}
-
-function cellPolygonCoords(lat, lon) {
-  const s = lat - HALF_LAT;
-  const n = lat + HALF_LAT;
-  const w = lon - HALF_LON;
-  const e = lon + HALF_LON;
-  return [[[[w, s], [e, s], [e, n], [w, n], [w, s]]]];
 }
 
 /* ---- Color helpers ---- */
@@ -347,7 +318,7 @@ function hasNonConusLoaded() {
 }
 
 function renderMap() {
-  if (!state.grid || !state.usStatesGeo) return;
+  if (!state.stations || !state.usStatesGeo) return;
   const canvas = $('map-canvas');
   const ctx = canvas.getContext('2d');
   const W = state.canvasWidth;
@@ -463,135 +434,86 @@ function renderOverview(ctx, W, H, colors) {
     state.stateHitItems.push({kind: 'state', st, name: feat.properties.name, loaded: isLoaded, polys: screenPolys});
   }
 
-  if (isGhcnh() && state.usCountiesGeo) {
-    // 3a. Ground-station national overview: 3,221 US+PR counties shaded by nearest NOAA GHCNh station
-    const countyStroke = state.theme === 'light' ? 'rgba(255,255,255,0.28)' : 'rgba(13,26,13,0.34)';
-    for (const feat of state.usCountiesGeo.features) {
-      const p = feat.properties;
-      const z = zones[zoneForState(p.st)];
-      if (!z) continue;
-      const stData = state.stations.stations[p.s];
-      if (!stData) continue;
-      const screenPolys = geoRings(feat.geometry).map(poly => projectPolyToScreen(poly, z.proj, z.toScreen, state.view));
+  // 3a. Ground-station national overview: 3,221 US+PR counties shaded by nearest NOAA GHCNh station
+  const countyStroke = state.theme === 'light' ? 'rgba(255,255,255,0.28)' : 'rgba(13,26,13,0.34)';
+  for (const feat of state.usCountiesGeo.features) {
+    const p = feat.properties;
+    const z = zones[zoneForState(p.st)];
+    if (!z) continue;
+    const stData = state.stations.stations[p.s];
+    if (!stData) continue;
+    const screenPolys = geoRings(feat.geometry).map(poly => projectPolyToScreen(poly, z.proj, z.toScreen, state.view));
 
-      ctx.beginPath();
-      for (const sp of screenPolys) tracePoly(ctx, sp);
-      ctx.fillStyle = cellFillColor(stData);
-      ctx.fill('evenodd');
-      ctx.strokeStyle = countyStroke;
-      ctx.lineWidth = Math.max(0.3, 0.45 * Math.min(state.view.zoom, 2));
-      ctx.stroke();
+    ctx.beginPath();
+    for (const sp of screenPolys) tracePoly(ctx, sp);
+    ctx.fillStyle = cellFillColor(stData);
+    ctx.fill('evenodd');
+    ctx.strokeStyle = countyStroke;
+    ctx.lineWidth = Math.max(0.3, 0.45 * Math.min(state.view.zoom, 2));
+    ctx.stroke();
 
-      if (state.layer === 'shift' && stData[state.crop].shift2035) {
-        ctx.strokeStyle = colors.ink;
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-      }
-
-      state.hitItems.push({
-        kind: 'county',
-        id: p.f,
-        county: p,
-        station: stData,
-        polys: screenPolys,
-      });
-    }
-
-    // 4a. Crisp state outlines on top of counties
-    for (const item of state.stateHitItems) {
-      ctx.beginPath();
-      for (const sp of item.polys) tracePoly(ctx, sp);
-      ctx.strokeStyle = item.loaded ? (state.theme === 'light' ? 'rgba(43,44,46,0.68)' : 'rgba(196,217,200,0.58)') : colors.lineStrong;
-      ctx.lineWidth = item.loaded ? 1.05 : 0.7;
+    if (state.layer === 'shift' && stData[state.crop].shift2035) {
+      ctx.strokeStyle = colors.ink;
+      ctx.lineWidth = 1.25;
       ctx.stroke();
     }
 
-    // 5a. Plot qualifying NOAA ground-station markers (precision dots)
-    const dotR = Math.max(1.5, Math.min(3.3, 1.65 * Math.sqrt(state.view.zoom)));
-    const dotFill = state.theme === 'light' ? 'rgba(20,24,20,0.58)' : 'rgba(244,250,244,0.68)';
-    const dotRing = state.theme === 'light' ? 'rgba(255,255,255,0.65)' : 'rgba(13,26,13,0.75)';
-    for (const stData of Object.values(state.stations.stations)) {
-      const zName = stData.state ? zoneForState(stData.state) : zoneForCoords(stData.lat, stData.lon);
-      const z = zones[zName];
-      if (!z) continue;
-      const [sx, sy] = projectPointToScreen(stData.lon, stData.lat, z.proj, z.toScreen, state.view);
-      if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) continue;
-
-      const isSel = state.selectedStationId === stData.id;
-      const isHov = state.hoveredItem?.kind === 'station' && state.hoveredItem.id === stData.id;
-      const r = isSel ? dotR + 2.4 : isHov ? dotR + 1.5 : dotR;
-
-      ctx.beginPath();
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
-      ctx.fillStyle = isSel ? colors.accent : isHov ? '#FFFFFF' : dotFill;
-      ctx.fill();
-      ctx.strokeStyle = isSel || isHov ? (state.theme === 'light' ? '#111111' : '#0D1A0D') : dotRing;
-      ctx.lineWidth = isSel || isHov ? 1.6 : 0.65;
-      ctx.stroke();
-
-      state.stationHitItems.push({kind: 'station', id: stData.id, station: stData, sx, sy, r: Math.max(5.5, r + 3)});
-    }
-
-    // Highlight hovered/selected county
-    const drawCountyOutline = (fips, strokeColor, lw) => {
-      const found = state.hitItems.find(h => h.kind === 'county' && h.id === fips);
-      if (!found) return;
-      ctx.beginPath();
-      for (const sp of found.polys) tracePoly(ctx, sp);
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = lw;
-      ctx.stroke();
-    };
-    if (state.hoveredItem?.kind === 'county') drawCountyOutline(state.hoveredItem.id, colors.ink, 1.8);
-    if (state.selectedCounty?.f) drawCountyOutline(state.selectedCounty.f, state.theme === 'light' ? '#111111' : '#FFFFFF', 2.2);
-  } else {
-    // 3b. NASA POWER gridded overview: native 0.5 deg x 0.625 deg MERRA-2 cells
-    const cells = Object.values(state.grid.cells);
-    for (const cell of cells) {
-      const zName = cell.states.length === 1 ? zoneForState(cell.states[0]) : zoneForCoords(cell.lat, cell.lon);
-      const z = zones[zName];
-      if (!z) continue;
-      const polyCoords = cellPolygonCoords(cell.lat, cell.lon)[0];
-      const sp = projectPolyToScreen(polyCoords, z.proj, z.toScreen, state.view);
-
-      ctx.beginPath();
-      tracePoly(ctx, sp);
-      ctx.fillStyle = cellFillColor(cell);
-      ctx.fill();
-
-      ctx.strokeStyle = state.theme === 'light' ? 'rgba(255,255,255,0.42)' : 'rgba(13,26,13,0.48)';
-      ctx.lineWidth = Math.max(0.5, 0.7 * Math.min(state.view.zoom, 2));
-      ctx.stroke();
-
-      if (state.layer === 'shift' && cell[state.crop].shift2035) {
-        ctx.strokeStyle = colors.ink;
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-      }
-
-      state.hitItems.push({kind: 'cell', id: cell.id, cell, polys: [sp]});
-    }
-
-    for (const item of state.stateHitItems) {
-      ctx.beginPath();
-      for (const sp of item.polys) tracePoly(ctx, sp);
-      ctx.strokeStyle = item.loaded ? colors.ink : colors.lineStrong;
-      ctx.lineWidth = item.loaded ? 1.25 : 0.75;
-      ctx.stroke();
-    }
-
-    const drawHighlight = (cellId, strokeColor, lw) => {
-      const found = state.hitItems.find(h => h.id === cellId);
-      if (!found) return;
-      ctx.beginPath();
-      for (const sp of found.polys) tracePoly(ctx, sp);
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = lw;
-      ctx.stroke();
-    };
-    if (state.hoveredItem?.kind === 'cell') drawHighlight(state.hoveredItem.id, colors.ink, 2);
-    if (state.selectedCellId) drawHighlight(state.selectedCellId, colors.accent, 2.5);
+    state.hitItems.push({
+      kind: 'county',
+      id: p.f,
+      county: p,
+      station: stData,
+      polys: screenPolys,
+    });
   }
+
+  // 4a. Crisp state outlines on top of counties
+  for (const item of state.stateHitItems) {
+    ctx.beginPath();
+    for (const sp of item.polys) tracePoly(ctx, sp);
+    ctx.strokeStyle = item.loaded ? (state.theme === 'light' ? 'rgba(43,44,46,0.68)' : 'rgba(196,217,200,0.58)') : colors.lineStrong;
+    ctx.lineWidth = item.loaded ? 1.05 : 0.7;
+    ctx.stroke();
+  }
+
+  // 5a. Plot qualifying NOAA ground-station markers (precision dots)
+  const dotR = Math.max(1.5, Math.min(3.3, 1.65 * Math.sqrt(state.view.zoom)));
+  const dotFill = state.theme === 'light' ? 'rgba(20,24,20,0.58)' : 'rgba(244,250,244,0.68)';
+  const dotRing = state.theme === 'light' ? 'rgba(255,255,255,0.65)' : 'rgba(13,26,13,0.75)';
+  for (const stData of Object.values(state.stations.stations)) {
+    const zName = stData.state ? zoneForState(stData.state) : zoneForCoords(stData.lat, stData.lon);
+    const z = zones[zName];
+    if (!z) continue;
+    const [sx, sy] = projectPointToScreen(stData.lon, stData.lat, z.proj, z.toScreen, state.view);
+    if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) continue;
+
+    const isSel = state.selectedStationId === stData.id;
+    const isHov = state.hoveredItem?.kind === 'station' && state.hoveredItem.id === stData.id;
+    const r = isSel ? dotR + 2.4 : isHov ? dotR + 1.5 : dotR;
+
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = isSel ? colors.accent : isHov ? '#FFFFFF' : dotFill;
+    ctx.fill();
+    ctx.strokeStyle = isSel || isHov ? (state.theme === 'light' ? '#111111' : '#0D1A0D') : dotRing;
+    ctx.lineWidth = isSel || isHov ? 1.6 : 0.65;
+    ctx.stroke();
+
+    state.stationHitItems.push({kind: 'station', id: stData.id, station: stData, sx, sy, r: Math.max(5.5, r + 3)});
+  }
+
+  // Highlight hovered/selected county
+  const drawCountyOutline = (fips, strokeColor, lw) => {
+    const found = state.hitItems.find(h => h.kind === 'county' && h.id === fips);
+    if (!found) return;
+    ctx.beginPath();
+    for (const sp of found.polys) tracePoly(ctx, sp);
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  };
+  if (state.hoveredItem?.kind === 'county') drawCountyOutline(state.hoveredItem.id, colors.ink, 1.8);
+  if (state.selectedCounty?.f) drawCountyOutline(state.selectedCounty.f, state.theme === 'light' ? '#111111' : '#FFFFFF', 2.2);
 }
 
 function makeStateProjector(st, geo) {
@@ -646,10 +568,8 @@ function renderStateView(ctx, W, H, colors) {
   for (const feat of geo.features) {
     const zcta = feat.properties.z;
     const zRec = state.zctaByCode.get(zcta);
-    const dataObj = isGhcnh()
-      ? (zRec?.stationId ? state.stations.stations[zRec.stationId] : null)
-      : state.grid.cells[feat.properties.g];
-    if (isGhcnh() && zRec?.stationId) servingStationIds.add(zRec.stationId);
+    const dataObj = recordForZcta(zRec);
+    if (zRec?.stationId) servingStationIds.add(zRec.stationId);
     const screenPolys = geoRings(feat.geometry).map(p => projectPolyToScreen(p, proj, toScreen, state.view));
 
     ctx.beginPath();
@@ -669,86 +589,68 @@ function renderStateView(ctx, W, H, colors) {
     state.hitItems.push({
       kind: 'zcta',
       id: zcta,
-      gridId: feat.properties.g,
       stationId: zRec?.stationId || null,
       dataObj,
       polys: screenPolys,
     });
   }
 
-  if (isGhcnh()) {
-    // Also include stations physically inside this state
-    for (const stData of Object.values(state.stations.stations)) {
-      if (stData.state === state.region) servingStationIds.add(stData.id);
+  // Also include stations physically inside this state
+  for (const stData of Object.values(state.stations.stations)) {
+    if (stData.state === state.region) servingStationIds.add(stData.id);
+  }
+
+  // Draw selected-ZIP-to-station connector line so spatial inheritance is unmistakable
+  const selRec = state.selectedZip ? state.zctaByCode.get(state.selectedZip) : null;
+  const selStation = selRec?.stationId ? state.stations.stations[selRec.stationId] : null;
+  if (selRec && selStation) {
+    const [zx, zy] = projectPointToScreen(selRec.lon, selRec.lat, proj, toScreen, state.view);
+    const [sx, sy] = projectPointToScreen(selStation.lon, selStation.lat, proj, toScreen, state.view);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(zx, zy);
+    ctx.lineTo(sx, sy);
+    ctx.strokeStyle = state.theme === 'light' ? '#111111' : '#FFFFFF';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Plot NOAA ground station pins in state view
+  for (const sid of servingStationIds) {
+    const stData = state.stations.stations[sid];
+    if (!stData) continue;
+    const [sx, sy] = projectPointToScreen(stData.lon, stData.lat, proj, toScreen, state.view);
+    if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
+    const isAssigned = selStation?.id === sid || state.selectedStationId === sid;
+    const isHov = state.hoveredItem?.kind === 'station' && state.hoveredItem.id === sid;
+    const r = isAssigned ? 5.2 : isHov ? 4.4 : 3.2;
+
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = isAssigned ? colors.accent : (state.theme === 'light' ? '#1E241E' : '#F4FAF4');
+    ctx.fill();
+    ctx.strokeStyle = isAssigned ? (state.theme === 'light' ? '#111111' : '#0D1A0D') : (state.theme === 'light' ? '#FFFFFF' : '#0D1A0D');
+    ctx.lineWidth = isAssigned ? 2 : 1.25;
+    ctx.stroke();
+
+    if (isAssigned || isHov) {
+      const tag = stData.icao || stData.id;
+      ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+      const tw = ctx.measureText(tag).width + 8;
+      const lx = Math.min(W - tw - 4, sx + 8);
+      const ly = Math.max(16, sy - 6);
+      ctx.fillStyle = colors.panel;
+      ctx.strokeStyle = isAssigned ? colors.accent : colors.ink;
+      ctx.lineWidth = 1;
+      ctx.fillRect(lx, ly - 11, tw, 15);
+      ctx.strokeRect(lx, ly - 11, tw, 15);
+      ctx.fillStyle = colors.ink;
+      ctx.fillText(tag, lx + 4, ly);
     }
 
-    // Draw selected-ZIP-to-station connector line so spatial inheritance is unmistakable
-    const selRec = state.selectedZip ? state.zctaByCode.get(state.selectedZip) : null;
-    const selStation = selRec?.stationId ? state.stations.stations[selRec.stationId] : null;
-    if (selRec && selStation) {
-      const [zx, zy] = projectPointToScreen(selRec.lon, selRec.lat, proj, toScreen, state.view);
-      const [sx, sy] = projectPointToScreen(selStation.lon, selStation.lat, proj, toScreen, state.view);
-      ctx.save();
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.moveTo(zx, zy);
-      ctx.lineTo(sx, sy);
-      ctx.strokeStyle = state.theme === 'light' ? '#111111' : '#FFFFFF';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Plot NOAA ground station pins in state view
-    for (const sid of servingStationIds) {
-      const stData = state.stations.stations[sid];
-      if (!stData) continue;
-      const [sx, sy] = projectPointToScreen(stData.lon, stData.lat, proj, toScreen, state.view);
-      if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
-      const isAssigned = selStation?.id === sid || state.selectedStationId === sid;
-      const isHov = state.hoveredItem?.kind === 'station' && state.hoveredItem.id === sid;
-      const r = isAssigned ? 5.2 : isHov ? 4.4 : 3.2;
-
-      ctx.beginPath();
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
-      ctx.fillStyle = isAssigned ? colors.accent : (state.theme === 'light' ? '#1E241E' : '#F4FAF4');
-      ctx.fill();
-      ctx.strokeStyle = isAssigned ? (state.theme === 'light' ? '#111111' : '#0D1A0D') : (state.theme === 'light' ? '#FFFFFF' : '#0D1A0D');
-      ctx.lineWidth = isAssigned ? 2 : 1.25;
-      ctx.stroke();
-
-      if (isAssigned || isHov) {
-        const tag = stData.icao || stData.id;
-        ctx.font = '600 10.5px "IBM Plex Mono", monospace';
-        const tw = ctx.measureText(tag).width + 8;
-        const lx = Math.min(W - tw - 4, sx + 8);
-        const ly = Math.max(16, sy - 6);
-        ctx.fillStyle = colors.panel;
-        ctx.strokeStyle = isAssigned ? colors.accent : colors.ink;
-        ctx.lineWidth = 1;
-        ctx.fillRect(lx, ly - 11, tw, 15);
-        ctx.strokeRect(lx, ly - 11, tw, 15);
-        ctx.fillStyle = colors.ink;
-        ctx.fillText(tag, lx + 4, ly);
-      }
-
-      state.stationHitItems.push({kind: 'station', id: stData.id, station: stData, sx, sy, r: Math.max(7, r + 3)});
-    }
-  } else if (state.selectedZip) {
-    // Show native MERRA-2 grid cell footprint for selected ZCTA in NASA mode
-    const rec = state.zctaByCode.get(state.selectedZip);
-    const cell = rec ? state.grid.cells[rec.gridId] : null;
-    if (cell) {
-      const cellSp = projectPolyToScreen(cellPolygonCoords(cell.lat, cell.lon)[0], proj, toScreen, state.view);
-      ctx.save();
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      tracePoly(ctx, cellSp);
-      ctx.strokeStyle = state.theme === 'light' ? 'rgba(43,44,46,0.72)' : 'rgba(196,217,200,0.75)';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.restore();
-    }
+    state.stationHitItems.push({kind: 'station', id: stData.id, station: stData, sx, sy, r: Math.max(7, r + 3)});
   }
 
   // Highlight hovered and selected ZCTAs
@@ -777,16 +679,9 @@ function renderLegend() {
     const counts = Object.fromEntries(SITING_CLASSES.map(c => [c.id, 0]));
     let unitWord = 'ZCTAs';
     if (state.region === 'ALL') {
-      if (isGhcnh()) {
-        unitWord = 'stations';
-        for (const st of Object.values(state.stations.stations)) {
-          counts[st[state.crop].cls]++;
-        }
-      } else {
-        unitWord = 'cells';
-        for (const cell of Object.values(state.grid.cells)) {
-          counts[cell[state.crop].cls]++;
-        }
+      unitWord = 'stations';
+      for (const st of Object.values(state.stations.stations)) {
+        counts[st[state.crop].cls]++;
       }
     } else {
       for (const z of state.zctasByState.get(state.region) || []) {
@@ -834,7 +729,7 @@ function renderLegend() {
 /* ---- Inline SVG 2016-2025 Sparkline + 2035 OLS Extrapolation ---- */
 function renderSparklineSvg(cropObj, metricKey) {
   const meta = TREND_METRICS.find(m => m.key === metricKey) || TREND_METRICS[0];
-  const years = activeDataset().years; // [2016..2025]
+  const years = state.stations.years; // [2016..2025]
   const vals = cropObj.yr[metricKey] || [];
   const qualFlags = cropObj.yr.q || null;
   const tr = cropObj.tr[metricKey];
@@ -997,7 +892,7 @@ function renderSparklineSvg(cropObj, metricKey) {
   }
 
   const obsLbl = sEl('text', {x: padL + 4, y: padT + 10, fill: accent, 'font-size': 8.5});
-  obsLbl.textContent = isGhcnh() ? `Observed (${nActive}/10 complete yrs)` : 'Observed 2016-2025';
+  obsLbl.textContent = `Observed (${nActive}/10 complete yrs)`;
   const extLbl = sEl('text', {x: xSplit + 6, y: padT + 10, fill: warn, 'font-size': 8.5});
   extLbl.textContent = 'OLS to 2035 (90% CI / 90% PI)';
   svg.append(obsLbl, extLbl);
@@ -1013,24 +908,18 @@ function renderInspector() {
   if (state.selectedZip) {
     const rec = state.zctaByCode.get(state.selectedZip);
     const dataObj = recordForZcta(rec);
-    if (rec && dataObj) {
-      renderLocationInspector(box, {zcta: rec, county: null, dataObj});
+    if (!dataObj) {
+      box.append(el('p', `ZIP ${state.selectedZip}: no qualifying NOAA station data.`));
       return;
     }
+    renderLocationInspector(box, {zcta: rec, county: null, dataObj});
+    return;
   }
 
-  if (isGhcnh() && state.selectedStationId) {
+  if (state.selectedStationId) {
     const stData = state.stations?.stations?.[state.selectedStationId];
     if (stData) {
       renderLocationInspector(box, {zcta: null, county: state.selectedCounty, dataObj: stData});
-      return;
-    }
-  }
-
-  if (!isGhcnh() && state.selectedCellId) {
-    const cell = state.grid?.cells?.[state.selectedCellId];
-    if (cell) {
-      renderLocationInspector(box, {zcta: null, county: null, dataObj: cell});
       return;
     }
   }
@@ -1044,16 +933,12 @@ function renderOverviewInspector(box) {
     : `${STATE_NAMES[state.region] || state.region} (${state.region})`;
 
   const header = el('div', undefined, 'inspector-header');
-  const subText = isGhcnh()
-    ? (state.region === 'ALL'
+  const subText = (state.region === 'ALL'
       ? `${fmtInt(Object.keys(state.stations.stations).length)} NOAA NCEI GHCNh ground stations covering ${fmtInt(state.zctaIndex.count)} ZCTAs (median distance ${fmt1(state.manifest.compute.ghcnh?.distanceStatsKm?.p50)} km).`
-      : `${fmtInt((state.zctasByState.get(state.region) || []).length)} Census 2020 ZCTAs mapped to nearest qualifying NOAA GHCNh airport stations.`)
-    : (state.region === 'ALL'
-      ? `${fmtInt(Object.keys(state.grid.cells).length)} native MERRA-2 grid cells covering ${fmtInt(state.zctaIndex.count)} ZCTAs.`
-      : `${fmtInt((state.zctasByState.get(state.region) || []).length)} Census 2020 ZCTAs mapped to native MERRA-2 cells.`);
+      : `${fmtInt((state.zctasByState.get(state.region) || []).length)} Census 2020 ZCTAs mapped to nearest qualifying NOAA GHCNh airport stations.`);
 
   header.append(
-    el('span', isGhcnh() ? 'GROUND STATIONS SUMMARY' : 'GRIDDED REANALYSIS SUMMARY', 'eyebrow'),
+    el('span', 'GROUND STATIONS SUMMARY', 'eyebrow'),
     el('h2', regionLabel),
     el('p', subText, 'inspector-sub')
   );
@@ -1099,13 +984,13 @@ function renderOverviewInspector(box) {
   );
   box.append(shiftNote);
 
-  const benchList = state.validation?.ghcnh?.knownLocationsComparison || state.validation?.knownLocations || [];
+  const benchList = state.validation?.ghcnh?.knownLocationsComparison || [];
   const loadedBenchmarks = benchList.filter(loc => state.zctaByCode.has(loc.zip));
   if (loadedBenchmarks.length) {
     const benchWrap = el('div', undefined, 'trend-block');
     benchWrap.append(
       el('span', 'QUICK INSPECT BENCHMARKS', 'eyebrow'),
-      el('p', 'Select a benchmark ZIP to jump straight to its ZCTA polygon, ground-station vs grid metrics, and 2035 trend.', 'help')
+      el('p', 'Select a benchmark ZIP to jump straight to its ZCTA polygon, ground-station metrics, and 2035 trend.', 'help')
     );
     const picks = el('div', undefined, 'benchmark-picks');
     for (const loc of loadedBenchmarks) {
@@ -1120,7 +1005,6 @@ function renderOverviewInspector(box) {
 }
 
 function renderLocationInspector(box, {zcta, county, dataObj}) {
-  const groundMode = isGhcnh();
   const c = dataObj[state.crop];
   const otherCrop = state.crop === 'lettuce' ? 'tomato' : 'lettuce';
   const otherC = dataObj[otherCrop];
@@ -1138,34 +1022,28 @@ function renderLocationInspector(box, {zcta, county, dataObj}) {
       titleRow,
       el('p', `ZIP coords: ${fmt2(zcta.lat)}°N, ${fmt2(zcta.lon)}°E (${zcta.coordSource})`, 'inspector-sub')
     );
-    if (groundMode) {
+    header.append(
+      el(
+        'p',
+        `Nearest NOAA station: ${dataObj.icao} (${dataObj.name}) · ${fmt1(dataObj.elevM)} m elev · ${fmt1(zcta.stationDistKm)} km from ZIP`,
+        'inspector-sub'
+      ),
+      el(
+        'p',
+        `Record: ${fmt1(dataObj.validPct)}% valid hours (${dataObj.qualYrs}/10 complete yrs) · ${fmt1(dataObj.obsPPct)}% direct station pressure`,
+        'inspector-sub'
+      )
+    );
+    if (zcta.stationDistKm > 50) {
       header.append(
         el(
           'p',
-          `Nearest NOAA station: ${dataObj.icao} (${dataObj.name}) · ${fmt1(dataObj.elevM)} m elev · ${fmt1(zcta.stationDistKm)} km from ZIP`,
-          'inspector-sub'
-        ),
-        el(
-          'p',
-          `Record: ${fmt1(dataObj.validPct)}% valid hours (${dataObj.qualYrs}/10 complete yrs) · ${fmt1(dataObj.obsPPct)}% direct station pressure`,
-          'inspector-sub'
+          `Station separation is ${fmt1(zcta.stationDistKm)} km (>50 km). Check terrain elevation against ${fmt1(dataObj.elevM)} m to assess local differences.`,
+          'distance-warn'
         )
       );
-      if (zcta.stationDistKm > 50) {
-        header.append(
-          el(
-            'p',
-            `Station separation is ${fmt1(zcta.stationDistKm)} km (>50 km). Check terrain elevation against ${fmt1(dataObj.elevM)} m and compare with the gridded reanalysis layer below.`,
-            'distance-warn'
-          )
-        );
-      }
-    } else {
-      header.append(
-        el('p', `MERRA-2 cell ${dataObj.lat}°N, ${dataObj.lon}°E (0.5° × 0.625° · ${fmt1(zcta.gridDistKm)} km from ZIP)`, 'inspector-sub')
-      );
     }
-  } else if (groundMode) {
+  } else {
     const titleStr = county
       ? `${county.n}, ${county.st} (${dataObj.icao})`
       : `${dataObj.icao} · ${dataObj.name}`;
@@ -1185,7 +1063,7 @@ function renderLocationInspector(box, {zcta, county, dataObj}) {
       header.append(
         el(
           'p',
-          `Nearest qualifying station is ${fmt1(county.d)} km from county center (>50 km). Compare with NASA POWER MERRA-2 for local terrain screening.`,
+          `Nearest qualifying station is ${fmt1(county.d)} km from county center (>50 km). Compare station elevation with the proposed site.`,
           'distance-warn'
         )
       );
@@ -1194,23 +1072,6 @@ function renderLocationInspector(box, {zcta, county, dataObj}) {
     if (drillStates.length) {
       const drillRow = el('div', undefined, 'quick-regions');
       for (const st of drillStates) {
-        const drillBtn = el('button', `View ${STATE_NAMES[st] || st} ZCTA5 map`);
-        drillBtn.type = 'button';
-        drillBtn.addEventListener('click', () => selectRegion(st));
-        drillRow.append(drillBtn);
-      }
-      header.append(drillRow);
-    }
-  } else {
-    titleRow.append(el('h2', `MERRA-2 cell ${dataObj.lat}°N, ${dataObj.lon}°E`), el('span', dataObj.tz, 'badge'));
-    const sts = dataObj.states.map(s => STATE_NAMES[s] || s).join(', ');
-    header.append(
-      titleRow,
-      el('p', `States: ${sts} · Covers ${fmtInt(dataObj.zctaCount)} ZCTAs`, 'inspector-sub')
-    );
-    if (dataObj.states.length) {
-      const drillRow = el('div', undefined, 'quick-regions');
-      for (const st of dataObj.states) {
         const drillBtn = el('button', `View ${STATE_NAMES[st] || st} ZCTA5 map`);
         drillBtn.type = 'button';
         drillBtn.addEventListener('click', () => selectRegion(st));
@@ -1246,54 +1107,17 @@ function renderLocationInspector(box, {zcta, county, dataObj}) {
   // Site Evaluator deep-link CTA
   const repZip = zcta
     ? zcta.zcta
-    : groundMode
-      ? (state.zctasByStation.get(dataObj.id)?.[0]?.zcta || null)
-      : (state.zctasByCell.get(dataObj.id)?.[0]?.zcta || null);
+    : state.zctasByStation.get(dataObj.id)?.[0]?.zcta || null;
   if (repZip) {
     const cta = el('div', undefined, 'cta-callout');
-    if (groundMode) {
-      const iemCode = dataObj.iem || dataObj.icao;
-      const link = el('a', `Open ZIP ${repZip} in Site Evaluator (IEM ${iemCode}) ↗`, 'primary-link');
-      link.href = `../?zip=${encodeURIComponent(repZip)}&provider=iem&station=${encodeURIComponent(iemCode)}`;
-      const secLink = el('a', `Or open with NASA POWER MERRA-2 grid ↗`, 'cta-secondary-link');
-      secLink.href = `../?zip=${encodeURIComponent(repZip)}&provider=nasa`;
-      cta.append(
-        link,
-        el('p', `Pre-selects ZIP ${repZip} and nearest live ASOS/AWOS airport station (${iemCode}, matching ${dataObj.icao}) for ground-level hourly observations.`, 'cta-note'),
-        secLink
-      );
-    } else {
-      const link = el('a', `Open ZIP ${repZip} in Site Evaluator (NASA POWER) ↗`, 'primary-link');
-      link.href = `../?zip=${encodeURIComponent(repZip)}&provider=nasa`;
-      cta.append(
-        link,
-        el('p', 'The Site Evaluator defaults to Open-Meteo ERA5-Land (~0.1°) unless NASA POWER is selected. This link pre-selects NASA POWER so gridded reanalysis matches this view.', 'cta-note')
-      );
-    }
+    const iemCode = dataObj.iem || dataObj.icao;
+    const link = el('a', `Open ZIP ${repZip} in Site Evaluator (IEM ${iemCode}) ↗`, 'primary-link');
+    link.href = `../?zip=${encodeURIComponent(repZip)}&provider=iem&station=${encodeURIComponent(iemCode)}`;
+    cta.append(
+      link,
+      el('p', `Pre-selects ZIP ${repZip} and nearest live ASOS/AWOS airport station (${iemCode}, matching ${dataObj.icao}) for ground-level hourly observations.`, 'cta-note')
+    );
     box.append(cta);
-  }
-
-  // Ground vs Gridded cross-check box when a ZCTA is selected
-  if (zcta && state.stations && state.grid) {
-    const altSrc = groundMode ? 'nasa' : 'ghcnh';
-    const altObj = recordForZcta(zcta, altSrc);
-    if (altObj) {
-      const altC = altObj[state.crop];
-      const altCls = SITING_CLASS_BY_ID[altC.cls];
-      const diverged = altC.cls !== c.cls;
-      const cmpBox = el('div', undefined, `source-compare-box${diverged ? ' diverged' : ''}`);
-      const titleText = groundMode
-        ? `NASA POWER MERRA-2 grid (${altObj.lat}°N, ${altObj.lon}°E): `
-        : `NOAA GHCNh ground station (${altObj.icao}, ${fmt1(altObj.elevM)} m, ${fmt1(zcta.stationDistKm)} km): `;
-      cmpBox.append(
-        el('strong', titleText),
-        document.createTextNode(
-          `${altCls.label} (CD ${fmtInt(altC.med.cd)} h, PE ${fmtInt(altC.med.pe)} h, PI ${fmtInt(altC.med.pi)} h, 0.4% WB ${fmt1(altC.ex.wb04)} °C).` +
-          (diverged ? ' Class differs between ground instruments and the ~55 km reanalysis grid.' : '')
-        )
-      );
-      box.append(cmpBox);
-    }
   }
 
   // 10-year metrics table
@@ -1375,9 +1199,7 @@ function renderLocationInspector(box, {zcta, county, dataObj}) {
   trendBlock.append(
     el(
       'p',
-      groundMode
-        ? 'Linear trend extrapolation from 2016-2025 surface station observations, not a climate model.'
-        : 'Linear trend extrapolation from 2016-2025 reanalysis, not a climate model.',
+      'Linear trend extrapolation from 2016-2025 surface station observations, not a climate model.',
       'trend-disclaimer'
     )
   );
@@ -1436,15 +1258,11 @@ function renderValidationSection() {
     cmpBlock.hidden = true;
   }
 
-  // Hindcast plausibility check (follows active source!)
-  const activeHindcast = isGhcnh() && ghcnhVal?.hindcast
-    ? ghcnhVal.hindcast
-    : state.validation.hindcast;
+  // Station hindcast plausibility check
+  const activeHindcast = ghcnhVal?.hindcast;
   const hc = activeHindcast?.[state.crop];
   if (hc) {
-    $('hindcast-eyebrow').textContent = isGhcnh()
-      ? '2006-2015 to 2025 ground-station plausibility check (NOAA GHCNh)'
-      : '2006-2015 to 2025 reanalysis plausibility check (NASA POWER MERRA-2)';
+    $('hindcast-eyebrow').textContent = '2006-2015 to 2025 ground-station plausibility check (NOAA GHCNh)';
     $('hindcast-desc').textContent = activeHindcast.method +
       ' Wide prediction intervals reflect year-to-year weather variability; this is a plausibility check, not a calibrated climate forecast.';
 
@@ -1499,7 +1317,7 @@ function renderValidationSection() {
     ['Scope', `${m.scope} (${m.states.length} states + DC + PR, ${fmtInt(m.compute.totalZctas)} ZCTAs)`],
     ['src/physics.js SHA-256', m.engine.physicsSha256.slice(0, 24) + '...'],
     ['NOAA GHCNh ground stations', gInfo ? `${fmtInt(gInfo.qualifyingStations)} stations (median ${fmt1(gInfo.distanceStatsKm?.p50)} km, ${fmt1(gInfo.distanceStatsKm?.within50kmPct)}% <=50 km)` : 'Not loaded'],
-    ['NASA MERRA-2 grid cells', `${fmtInt(m.compute.uniqueCells)} cells (0.5° × 0.625° continuous coverage)`],
+    ['Historical comparison grid', `${fmtInt(m.compute.uniqueCells)} cells (0.5° × 0.625° continuous coverage)`],
     ['Generated (UTC)', m.generatedAt.slice(0, 19).replace('T', ' ') + 'Z'],
   ];
   for (const [k, v] of entries) {
@@ -1554,33 +1372,24 @@ function resetViewTransform() {
 function updateSourceNote() {
   const elNote = $('source-note');
   if (!elNote) return;
-  if (isGhcnh()) {
-    const g = state.manifest?.compute?.ghcnh;
-    elNote.textContent = g
-      ? `${fmtInt(g.qualifyingStations)} US+PR ASOS/AWOS airport stations (FM15 METAR, FMH-1 water-reference dew point, measured station pressure). Median ZCTA distance ${fmt1(g.distanceStatsKm?.p50)} km.`
-      : 'Real 2 m NOAA surface station observations with surveyed elevations and measured station pressure.';
-  } else {
-    elNote.textContent = `${fmtInt(Object.keys(state.grid?.cells || {}).length)} native 0.5° × 0.625° (~55 km) MERRA-2 grid cells. Continuous coverage over remote terrain; cell elevation can diverge from valley floor.`;
-  }
+  const g = state.manifest?.compute?.ghcnh;
+  elNote.textContent = g
+    ? `${fmtInt(g.qualifyingStations)} US+PR ASOS/AWOS airport stations reporting hourly temperature and dew point. Median ZCTA distance ${fmt1(g.distanceStatsKm?.p50)} km.`
+    : 'NOAA hourly surface station observations.';
 }
 
 function updateStageHeader() {
   const isAll = state.region === 'ALL';
   $('back-overview').hidden = isAll;
   $('state-select').value = state.region;
-  const ds = activeDataset();
+  const ds = state.stations;
   if (isAll) {
-    if (isGhcnh()) {
-      $('stage-resolution').textContent = 'NOAA NCEI GHCNh ground stations';
-      $('stage-subtitle').textContent = `${fmtInt(Object.keys(state.stations.stations).length)} stations · 3,221 counties · ${ds.crops[state.crop].label}`;
-    } else {
-      $('stage-resolution').textContent = 'Native 0.5° × 0.625° MERRA-2 grid';
-      $('stage-subtitle').textContent = `${fmtInt(Object.keys(state.grid.cells).length)} cells · ${ds.crops[state.crop].label}`;
-    }
+    $('stage-resolution').textContent = 'NOAA NCEI GHCNh ground stations';
+    $('stage-subtitle').textContent = `${fmtInt(Object.keys(state.stations.stations).length)} stations · ${fmtInt(state.usCountiesGeo.features.length)} counties · ${ds.crops[state.crop].label}`;
   } else {
     const count = (state.zctasByState.get(state.region) || []).length;
     $('stage-resolution').textContent = `2020 ZCTA5 · ${STATE_NAMES[state.region] || state.region}`;
-    $('stage-subtitle').textContent = `${fmtInt(count)} ZCTAs · ${isGhcnh() ? 'NOAA GHCNh stations' : 'MERRA-2 grid'} · ${ds.crops[state.crop].label}`;
+    $('stage-subtitle').textContent = `${fmtInt(count)} ZCTAs · ${'NOAA GHCNh stations'} · ${ds.crops[state.crop].label}`;
   }
   for (const btn of $('quick-regions').querySelectorAll('button')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.region === state.region));
@@ -1601,7 +1410,6 @@ async function selectRegion(region, {keepSelection = false} = {}) {
   state.region = region;
   if (!keepSelection) {
     state.selectedZip = null;
-    state.selectedCellId = null;
     state.selectedStationId = null;
     state.selectedCounty = null;
   }
@@ -1634,7 +1442,6 @@ async function locateZipCode(rawInput) {
   $('zip-search').value = code;
   status.textContent = `Located ${code} (${rec.city ? `${rec.city}, ` : ''}${rec.state}).`;
   state.selectedZip = code;
-  state.selectedCellId = rec.gridId;
   state.selectedStationId = rec.stationId || null;
   state.selectedCounty = null;
   if (state.region !== rec.state) {
@@ -1663,40 +1470,25 @@ function csvCell(v) {
 
 function downloadCsv() {
   const zctas = state.region === 'ALL' ? [...state.zctaByCode.values()] : (state.zctasByState.get(state.region) || []);
-  const groundMode = isGhcnh();
-  const header = groundMode
-    ? [
-        'zcta', 'state', 'city', 'lat', 'lon', 'timezone', 'coord_source',
-        'station_id', 'icao', 'iem_station', 'station_name', 'station_elev_m', 'station_dist_km',
-        'station_valid_pct', 'station_obs_pressure_pct', 'crop',
-        'siting_class', 'siting_label',
-        'cooling_demand_h', 'pad_effective_h', 'pad_marginal_h', 'pad_ineffective_h',
-        'pad_temp_fail_h', 'pad_moist_fail_h', 'passive_vent_h', 'heating_h',
-        'cooling_degree_h', 'wet_bulb_gt20_h',
-        'design_db_04_c', 'coincident_wb_04_c', 'design_wb_04_c',
-        'pi_slope_h_per_yr', 'pi_2035_proj_h', 'pi_2035_ci90_h', 'pi_2035_pi90_h',
-        'class_2025_ols', 'class_2035_ols', 'trend_flagged_2035',
-      ]
-    : [
-        'zcta', 'state', 'city', 'lat', 'lon', 'timezone', 'coord_source',
-        'grid_id', 'grid_lat', 'grid_lon', 'grid_dist_km', 'crop',
-        'siting_class', 'siting_label',
-        'cooling_demand_h', 'pad_effective_h', 'pad_marginal_h', 'pad_ineffective_h',
-        'pad_temp_fail_h', 'pad_moist_fail_h', 'passive_vent_h', 'heating_h',
-        'cooling_degree_h', 'wet_bulb_gt20_h',
-        'design_db_04_c', 'coincident_wb_04_c', 'design_wb_04_c',
-        'pi_slope_h_per_yr', 'pi_2035_proj_h', 'pi_2035_ci90_h', 'pi_2035_pi90_h',
-        'class_2025_ols', 'class_2035_ols', 'trend_flagged_2035',
-      ];
+  const header = [
+    'zcta', 'state', 'city', 'lat', 'lon', 'timezone', 'coord_source',
+    'station_id', 'icao', 'iem_station', 'station_name', 'station_elev_m', 'station_dist_km',
+    'station_valid_pct', 'station_obs_pressure_pct', 'crop',
+    'siting_class', 'siting_label',
+    'cooling_demand_h', 'pad_effective_h', 'pad_marginal_h', 'pad_ineffective_h',
+    'pad_temp_fail_h', 'pad_moist_fail_h', 'passive_vent_h', 'heating_h',
+    'cooling_degree_h', 'wet_bulb_gt20_h',
+    'design_db_04_c', 'coincident_wb_04_c', 'design_wb_04_c',
+    'pi_slope_h_per_yr', 'pi_2035_proj_h', 'pi_2035_ci90_h', 'pi_2035_pi90_h',
+    'class_2025_ols', 'class_2035_ols', 'trend_flagged_2035',
+  ];
   const lines = [header.join(',')];
   for (const z of zctas) {
     const obj = recordForZcta(z);
     if (!obj) continue;
     const c = obj[state.crop];
     const cls = SITING_CLASS_BY_ID[c.cls];
-    const prefix = groundMode
-      ? [z.zcta, z.state, z.city, z.lat, z.lon, z.tz, z.coordSource, obj.id, obj.icao, obj.iem, obj.name, obj.elevM, z.stationDistKm, obj.validPct, obj.obsPPct, state.crop]
-      : [z.zcta, z.state, z.city, z.lat, z.lon, z.tz, z.coordSource, obj.id, obj.lat, obj.lon, z.gridDistKm, state.crop];
+    const prefix = [z.zcta, z.state, z.city, z.lat, z.lon, z.tz, z.coordSource, obj.id, obj.icao, obj.iem, obj.name, obj.elevM, z.stationDistKm, obj.validPct, obj.obsPPct, state.crop];
     lines.push([
       ...prefix,
       c.cls, cls.label,
@@ -1709,26 +1501,26 @@ function downloadCsv() {
     ].map(csvCell).join(','));
   }
   const tag = state.region === 'ALL' ? state.manifest.scope : state.region.toLowerCase();
-  triggerDownload(`us-greenhouse-cooling-siting-${state.source}-${tag}-${state.crop}.csv`, lines.join('\n') + '\n', 'text/csv;charset=utf-8');
+  triggerDownload(`us-greenhouse-cooling-siting-ghcnh-${tag}-${state.crop}.csv`, lines.join('\n') + '\n', 'text/csv;charset=utf-8');
 }
 
 function downloadGeojson() {
-  const groundMode = isGhcnh();
   if (state.region !== 'ALL' && state.stateGeos.has(state.region)) {
     const base = state.stateGeos.get(state.region);
     const enriched = {
       type: 'FeatureCollection',
       metadata: {
         product: 'US Greenhouse Cooling Siting Map',
-        weatherSource: groundMode ? 'NOAA NCEI GHCNh surface stations' : 'NASA POWER MERRA-2 reanalysis',
+        weatherSource: 'NOAA NCEI GHCNh surface stations',
         modelVersion: MODEL_VERSION,
         crop: state.crop,
         state: state.region,
-        trendDisclaimer: 'Linear trend extrapolation from 2016-2025 observations/reanalysis, not a climate model.',
+        trendDisclaimer: 'Linear trend extrapolation from 2016-2025 station observations, not a climate model.',
       },
       features: base.features.map(f => {
         const z = state.zctaByCode.get(f.properties.z);
-        const obj = recordForZcta(z) || state.grid.cells[f.properties.g];
+        const obj = recordForZcta(z);
+        if (!obj) return { ...f, properties: { zcta: f.properties.z, stationId: null, sitingClass: null } };
         const c = obj[state.crop];
         return {
           type: 'Feature',
@@ -1736,9 +1528,10 @@ function downloadGeojson() {
             zcta: f.properties.z,
             state: z?.state || state.region,
             city: z?.city || '',
-            ...(groundMode
-              ? {stationId: obj.id, icao: obj.icao, stationElevM: obj.elevM, stationDistKm: z?.stationDistKm ?? null}
-              : {gridId: obj.id, gridLat: obj.lat, gridLon: obj.lon, gridDistKm: z?.gridDistKm ?? null}),
+            stationId: obj.id,
+            icao: obj.icao,
+            stationElevM: obj.elevM,
+            stationDistKm: z.stationDistKm,
             sitingClass: c.cls,
             sitingLabel: SITING_CLASS_BY_ID[c.cls]?.label,
             padEffectiveHours: c.med.pe,
@@ -1754,80 +1547,37 @@ function downloadGeojson() {
       }),
     };
     triggerDownload(
-      `us-greenhouse-cooling-siting-${state.source}-${state.region.toLowerCase()}-${state.crop}.geojson`,
+      `us-greenhouse-cooling-siting-ghcnh-${state.region.toLowerCase()}-${state.crop}.geojson`,
       JSON.stringify(enriched),
       'application/geo+json;charset=utf-8'
     );
     return;
   }
 
-  if (groundMode) {
-    const stationsFc = {
-      type: 'FeatureCollection',
-      metadata: {
-        product: 'US Greenhouse Cooling Siting Map (NOAA NCEI GHCNh ground stations)',
-        modelVersion: MODEL_VERSION,
-        crop: state.crop,
-        scope: state.manifest.scope,
-        trendDisclaimer: 'Linear trend extrapolation from 2016-2025 surface station observations, not a climate model.',
-      },
-      features: Object.values(state.stations.stations).map(st => {
-        const c = st[state.crop];
-        return {
-          type: 'Feature',
-          properties: {
-            stationId: st.id,
-            icao: st.icao,
-            iemStation: st.iem,
-            name: st.name,
-            state: st.state,
-            elevM: st.elevM,
-            timezone: st.tz,
-            validPct: st.validPct,
-            obsPressurePct: st.obsPPct,
-            zctaCount: st.zctaCount,
-            sitingClass: c.cls,
-            sitingLabel: SITING_CLASS_BY_ID[c.cls]?.label,
-            padEffectiveHours: c.med.pe,
-            padMarginalHours: c.med.pm,
-            padIneffectiveHours: c.med.pi,
-            coolingDemandHours: c.med.cd,
-            highWetBulbHours: c.med.wb20,
-            piSlopePerYr: c.tr.pi?.slope ?? null,
-            trendFlagged2035: c.shift2035,
-          },
-          geometry: {type: 'Point', coordinates: [st.lon, st.lat]},
-        };
-      }),
-    };
-    triggerDownload(
-      `us-greenhouse-cooling-siting-stations-${state.manifest.scope}-${state.crop}.geojson`,
-      JSON.stringify(stationsFc),
-      'application/geo+json;charset=utf-8'
-    );
-    return;
-  }
-
-  const cellsFc = {
+  const stationsFc = {
     type: 'FeatureCollection',
     metadata: {
-      product: 'US Greenhouse Cooling Siting Map (native MERRA-2 grid)',
+      product: 'US Greenhouse Cooling Siting Map (NOAA NCEI GHCNh ground stations)',
       modelVersion: MODEL_VERSION,
       crop: state.crop,
       scope: state.manifest.scope,
-      trendDisclaimer: 'Linear trend extrapolation from 2016-2025 reanalysis, not a climate model.',
+      trendDisclaimer: 'Linear trend extrapolation from 2016-2025 surface station observations, not a climate model.',
     },
-    features: Object.values(state.grid.cells).map(cell => {
-      const c = cell[state.crop];
+    features: Object.values(state.stations.stations).map(st => {
+      const c = st[state.crop];
       return {
         type: 'Feature',
         properties: {
-          gridId: cell.id,
-          gridLat: cell.lat,
-          gridLon: cell.lon,
-          timezone: cell.tz,
-          states: cell.states,
-          zctaCount: cell.zctaCount,
+          stationId: st.id,
+          icao: st.icao,
+          iemStation: st.iem,
+          name: st.name,
+          state: st.state,
+          elevM: st.elevM,
+          timezone: st.tz,
+          validPct: st.validPct,
+          obsPressurePct: st.obsPPct,
+          zctaCount: st.zctaCount,
           sitingClass: c.cls,
           sitingLabel: SITING_CLASS_BY_ID[c.cls]?.label,
           padEffectiveHours: c.med.pe,
@@ -1838,13 +1588,13 @@ function downloadGeojson() {
           piSlopePerYr: c.tr.pi?.slope ?? null,
           trendFlagged2035: c.shift2035,
         },
-        geometry: {type: 'Polygon', coordinates: cellPolygonCoords(cell.lat, cell.lon)[0]},
+        geometry: {type: 'Point', coordinates: [st.lon, st.lat]},
       };
     }),
   };
   triggerDownload(
-    `us-greenhouse-cooling-siting-grid-${state.manifest.scope}-${state.crop}.geojson`,
-    JSON.stringify(cellsFc),
+    `us-greenhouse-cooling-siting-stations-${state.manifest.scope}-${state.crop}.geojson`,
+    JSON.stringify(stationsFc),
     'application/geo+json;charset=utf-8'
   );
 }
@@ -1910,19 +1660,11 @@ function updateTooltip(hit, mx, my) {
     const c = hit.dataObj?.[state.crop];
     const cls = c ? SITING_CLASS_BY_ID[c.cls] : null;
     const cityStr = rec?.city ? `${rec.city}, ${rec.state}` : (rec?.state || state.region);
-    const srcNote = isGhcnh() && hit.dataObj ? ` · ${hit.dataObj.icao} (${fmt1(rec?.stationDistKm)} km)` : '';
+    const srcNote = hit.dataObj ? ` · ${hit.dataObj.icao} (${fmt1(rec?.stationDistKm)} km)` : '';
     tip.append(
       el('div', `ZIP ${hit.id} · ${cityStr}`, 'tt-title'),
       el('div', (cls ? cls.label : 'No data') + srcNote, 'tt-meta'),
       el('div', c ? `PE ${fmt1(c.med.pe)} h · PI ${fmt1(c.med.pi)} h · Twb>20: ${fmt1(c.med.wb20)} h` : '', 'tt-meta')
-    );
-  } else if (hit.kind === 'cell') {
-    const c = hit.cell[state.crop];
-    const cls = SITING_CLASS_BY_ID[c.cls];
-    tip.append(
-      el('div', `MERRA-2 ${hit.cell.lat}°N, ${hit.cell.lon}°E (${hit.cell.states.join('/')})`, 'tt-title'),
-      el('div', `${cls.label} · ${fmtInt(hit.cell.zctaCount)} ZCTAs`, 'tt-meta'),
-      el('div', `PE ${fmt1(c.med.pe)} h · PI ${fmt1(c.med.pi)} h · Slope ${fmtSigned1(c.tr.pi?.slope)} h/yr`, 'tt-meta')
     );
   } else if (hit.kind === 'state') {
     tip.append(
@@ -2009,14 +1751,7 @@ function bindCanvasEvents() {
       renderInspector();
     } else if (hit.kind === 'zcta') {
       state.selectedZip = hit.id;
-      state.selectedCellId = hit.gridId;
       state.selectedStationId = hit.stationId;
-      state.selectedCounty = null;
-      renderMap();
-      renderInspector();
-    } else if (hit.kind === 'cell') {
-      state.selectedCellId = hit.id;
-      state.selectedZip = null;
       state.selectedCounty = null;
       renderMap();
       renderInspector();
@@ -2033,8 +1768,6 @@ function bindCanvasEvents() {
       selectRegion(hit.county.st);
     } else if (hit?.kind === 'station' && hit.station.state) {
       selectRegion(hit.station.state);
-    } else if (hit?.kind === 'cell' && hit.cell.states.length) {
-      selectRegion(hit.cell.states[0]);
     } else if (hit?.kind === 'state' && hit.loaded) {
       selectRegion(hit.st);
     }
@@ -2063,7 +1796,7 @@ function bindCanvasEvents() {
 
 /* ---- Controls & Theme ---- */
 function updateCropNote() {
-  const c = activeDataset()?.crops?.[state.crop];
+  const c = state.stations?.crops?.[state.crop];
   if (!c) return;
   const dpSens = state.validation?.ghcnh?.tomatoDewPointSensitivity;
   $('crop-note').textContent = state.crop === 'tomato'
@@ -2083,34 +1816,10 @@ function setTheme(theme) {
   renderInspector();
 }
 
-function setSource(src) {
-  state.source = src === 'nasa' || !state.stations ? 'nasa' : 'ghcnh';
-  for (const b of $('source-toggle').querySelectorAll('button[data-source]')) {
-    b.setAttribute('aria-pressed', String(b.dataset.source === state.source));
-  }
-  state.filterClass = null;
-  if (!state.selectedZip) {
-    state.selectedCellId = null;
-    state.selectedStationId = null;
-    state.selectedCounty = null;
-  }
-  updateSourceNote();
-  updateCropNote();
-  updateStageHeader();
-  renderLegend();
-  renderMap();
-  renderInspector();
-  renderValidationSection();
-}
-
 function bindControls() {
   $('theme-toggle').addEventListener('click', () => {
     setTheme(state.theme === 'light' ? 'dark' : 'light');
   });
-
-  for (const btn of $('source-toggle').querySelectorAll('button[data-source]')) {
-    btn.addEventListener('click', () => setSource(btn.dataset.source));
-  }
 
   for (const btn of $('crop-toggle').querySelectorAll('button[data-crop]')) {
     btn.addEventListener('click', () => {
@@ -2167,34 +1876,24 @@ async function init() {
   bindCanvasEvents();
   bindControls();
 
-  const fetchJsonOptional = url =>
-    fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
-
-  const [manifest, grid, zctaIndex, validation, usStatesGeo, stations, usCountiesGeo] = await Promise.all([
+  const [manifest, zctaIndex, validation, usStatesGeo, stations, usCountiesGeo] = await Promise.all([
     fetch('./data/manifest.json').then(r => { if (!r.ok) throw new Error('Missing map/data/manifest.json'); return r.json(); }),
-    fetch('./data/grid-national.json').then(r => { if (!r.ok) throw new Error('Missing map/data/grid-national.json'); return r.json(); }),
     fetch('./data/zcta-index.json').then(r => { if (!r.ok) throw new Error('Missing map/data/zcta-index.json'); return r.json(); }),
     fetch('./data/validation.json').then(r => { if (!r.ok) throw new Error('Missing map/data/validation.json'); return r.json(); }),
     fetch('./data/us-states.geojson').then(r => { if (!r.ok) throw new Error('Missing map/data/us-states.geojson'); return r.json(); }),
-    fetchJsonOptional('./data/stations-national.json'),
-    fetchJsonOptional('./data/us-counties.geojson'),
+    fetch('./data/stations-national.json').then(r => { if (!r.ok) throw new Error('NOAA ground-station data unavailable'); return r.json(); }),
+    fetch('./data/us-counties.geojson').then(r => { if (!r.ok) throw new Error('Missing county geometry'); return r.json(); }),
   ]);
 
+  if (!stations?.stations || !Object.keys(stations.stations).length) {
+    throw new Error('NOAA ground-station data unavailable');
+  }
   state.manifest = manifest;
-  state.grid = grid;
   state.zctaIndex = zctaIndex;
   state.validation = validation;
   state.usStatesGeo = usStatesGeo;
   state.stations = stations;
   state.usCountiesGeo = usCountiesGeo;
-  state.source = stations ? (manifest.defaultSource || 'ghcnh') : 'nasa';
-
-  if (!stations) {
-    $('src-ghcnh').disabled = true;
-    $('src-ghcnh').setAttribute('aria-pressed', 'false');
-    $('src-nasa').setAttribute('aria-pressed', 'true');
-  }
-
   // Unpack compact columnar ZCTA index preserving leading-zero 5-digit strings
   const cols = zctaIndex.columns;
   const sidIdx = cols.indexOf('stationId');
@@ -2207,8 +1906,6 @@ async function init() {
       lat: row[3],
       lon: row[4],
       tz: zctaIndex.timezones[row[5]],
-      gridId: row[6],
-      gridDistKm: row[7],
       coordSource: zctaIndex.coordSources[row[8]],
       stationId: sidIdx !== -1 ? row[sidIdx] : null,
       stationDistKm: sdistIdx !== -1 ? row[sdistIdx] : null,
@@ -2216,8 +1913,6 @@ async function init() {
     state.zctaByCode.set(rec.zcta, rec);
     if (!state.zctasByState.has(rec.state)) state.zctasByState.set(rec.state, []);
     state.zctasByState.get(rec.state).push(rec);
-    if (!state.zctasByCell.has(rec.gridId)) state.zctasByCell.set(rec.gridId, []);
-    state.zctasByCell.get(rec.gridId).push(rec);
     if (rec.stationId) {
       if (!state.zctasByStation.has(rec.stationId)) state.zctasByStation.set(rec.stationId, []);
       state.zctasByStation.get(rec.stationId).push(rec);
@@ -2228,10 +1923,8 @@ async function init() {
   $('scope-badge').textContent = isProto
     ? `Prototype: ${manifest.states.join(' + ')}`
     : `National: ${manifest.states.length} states & territories`;
-  const gCount = stations ? Object.keys(stations.stations).length : 0;
-  $('scope-summary').textContent = stations
-    ? `${fmtInt(manifest.compute.totalZctas)} ZCTAs · ${fmtInt(gCount)} NOAA GHCNh ground stations + ${fmtInt(manifest.compute.uniqueCells)} MERRA-2 cells · 2016-2025 + 2035 OLS`
-    : `${fmtInt(manifest.compute.totalZctas)} ZCTAs · ${fmtInt(manifest.compute.uniqueCells)} MERRA-2 cells · 2016-2025 + 2035 OLS · Model ${manifest.modelVersion}`;
+  const gCount = Object.keys(stations.stations).length;
+  $('scope-summary').textContent = `${fmtInt(manifest.compute.totalZctas)} ZCTAs · ${fmtInt(gCount)} NOAA GHCNh ground stations · 2016-2025 observations`;
 
   const stateSelect = $('state-select');
   for (const st of manifest.states) {
@@ -2254,9 +1947,6 @@ async function init() {
   }
 
   $('map-loading').hidden = true;
-  for (const b of $('source-toggle').querySelectorAll('button[data-source]')) {
-    b.setAttribute('aria-pressed', String(b.dataset.source === state.source));
-  }
   updateSourceNote();
   updateCropNote();
   updateStageHeader();
@@ -2265,10 +1955,8 @@ async function init() {
   renderInspector();
   renderValidationSection();
 
-  // Optional direct query parameter (?zip=XXXXX, ?state=CO, ?source=nasa|ghcnh)
+  // Optional direct query parameter (?zip=XXXXX or ?state=CO)
   const params = new URLSearchParams(window.location.search);
-  const qSource = (params.get('source') || '').trim().toLowerCase();
-  if (qSource === 'nasa' || qSource === 'ghcnh') setSource(qSource);
   const qZip = (params.get('zip') || '').trim();
   const qState = (params.get('state') || '').trim().toUpperCase();
   if (/^\d{5}$/.test(qZip) && state.zctaByCode.has(qZip)) {
@@ -2280,5 +1968,5 @@ async function init() {
 
 init().catch(err => {
   $('map-loading').hidden = false;
-  $('map-loading').textContent = `Map failed to load: ${err.message}. Serve this repository over HTTP.`;
+  $('map-loading').textContent = `Map unavailable: ${err.message}.`;
 });

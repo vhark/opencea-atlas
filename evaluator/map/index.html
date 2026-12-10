@@ -35,12 +35,10 @@
       <div class="eyebrow">Grownetics · National greenhouse cooling climate screen</div>
       <h1 id="map-title">US Greenhouse Cooling<br>Siting Map<span class="title-dot">.</span></h1>
       <p class="what-this-is" id="intro-copy">
-        This map screens US greenhouse cooling strategies across 2020 Census ZIP Code Tabulation Areas (ZCTA5) using
-        ground-level NOAA NCEI GHCNh airport weather station observations (2016-2025, surveyed elevations and measured
-        station pressure) alongside NASA POWER MERRA-2 0.5° × 0.625° gridded reanalysis for side-by-side comparison.
-        Every station and grid cell runs the Site Evaluator's unmodified psychrometric weather classifier
-        (<code>classifyWeather</code>) with an OLS linear trend extrapolation to 2035. It is a site screening tool,
-        not equipment sizing, not a calibrated greenhouse simulation, and not a climate model.
+        This map screens greenhouse cooling strategies using hourly NOAA ground-station observations from 2016 through 2025.
+        Each county and Census ZIP Code Tabulation Area uses its nearest qualifying station. Select a location to see
+        its station, elevation and distance. The Site Evaluator classifies the observed hours and extrapolates the historical
+        trend to 2035 for site screening.
       </p>
     </div>
     <aside class="map-intro-meta" aria-label="Dataset scope">
@@ -54,10 +52,7 @@
     <div class="controls-top-row">
       <div class="control-group source-group">
         <span class="control-label">Weather basis</span>
-        <div id="source-toggle" class="segmented" role="group" aria-label="Weather data basis">
-          <button id="src-ghcnh" type="button" data-source="ghcnh" aria-pressed="true">Ground stations (NOAA GHCNh)</button>
-          <button id="src-nasa" type="button" data-source="nasa" aria-pressed="false">Gridded reanalysis (NASA POWER)</button>
-        </div>
+        <strong>NOAA GHCNh surface stations</strong>
         <p id="source-note" class="help"></p>
       </div>
 
@@ -154,7 +149,7 @@
 
     <div class="validation-block comparison-block" id="ground-vs-grid-block" hidden>
       <p class="eyebrow">Elevation, coastal &amp; valley divergence check</p>
-      <h3>Ground stations (NOAA GHCNh) vs gridded reanalysis (NASA POWER MERRA-2)</h3>
+      <h3>Historical comparison: NOAA stations and NASA POWER MERRA-2</h3>
       <p class="help" id="ground-vs-grid-summary"></p>
       <div id="comparison-table" class="table-wrap"></div>
     </div>
@@ -176,7 +171,7 @@
         <p class="eyebrow">Reproducible lineage</p>
         <h3>Engine pin &amp; public data sources</h3>
         <p class="help">
-          Every station and grid cell is classified by the Site Evaluator's unmodified <code>src/physics.js::classifyWeather</code>
+          Each station is classified by the Site Evaluator's unmodified <code>src/physics.js::classifyWeather</code>
           and <code>src/config.js::makeScenario</code>. All datasets are public-domain US government archives verified by SHA-256 checksum.
         </p>
         <dl id="manifest-engine" class="manifest-dl"></dl>

@@ -257,7 +257,7 @@ export const COLOCATION_CLASSES = Object.freeze([
     shortLabel: 'Cooling Only (PR)',
     colorDark: '#3A3244',
     colorLight: '#CFC6D8',
-    rule: 'Puerto Rico municipios carry full NOAA/NASA cooling siting data; USDA NASS biogas covers 50 states + DC.',
+    rule: 'Puerto Rico municipios carry NOAA surface-station cooling data; USDA NASS biogas covers 50 states + DC.',
     summary: 'Cooling siting is available; biogas feedstock layer covers the 50 US states and DC.',
   }),
 ]);
@@ -315,6 +315,16 @@ export function getBiogasMetricValue(biogasRec, metric = 'wet') {
  * and Biogas CHP Feedstock (Map 2).
  */
 export function classifyColocation(coolingCropRec, biogasRec) {
+  if (!coolingCropRec?.cls) {
+    return {
+      id: 'unclassified',
+      coolingClass: null,
+      heatHours: null,
+      wetMwe: biogasRec?.wetMwe ?? null,
+      combinedMwe: biogasRec?.combinedMwe ?? null,
+      rationale: 'No qualifying NOAA ground-station record for this cooling screen.',
+    };
+  }
   if (!biogasRec) {
     return {
       id: 'cooling_only_territory',
@@ -435,16 +445,15 @@ export function buildChipUrls(buildingProps, basePath = '../data/greenhouses/chi
 export function joinCountyRecord(countyProps, datasets, options = {}) {
   const fips = normalizeCountyFips(countyProps?.f ?? countyProps?.fips);
   if (!fips) return null;
-  const source = options.coolingSource || 'ghcnh';
   const crop = options.crop || 'lettuce';
 
   const stationId = countyProps?.s || null;
   const station = stationId ? datasets.stations?.[stationId] || null : null;
   const gridId = resolveGridCellId(countyProps?.lat, countyProps?.lon, datasets.gridCells);
   const gridCell = gridId ? datasets.gridCells?.[gridId] || null : null;
-  const coolingRec = source === 'nasa' ? (gridCell || station) : (station || gridCell);
+  const coolingRec = station;
   const coolingCrop = coolingRec?.[crop] || null;
-  const altCoolingRec = source === 'nasa' ? station : gridCell;
+  const altCoolingRec = gridCell;
 
   const biogas = datasets.biogasByFips?.get(fips) || null;
   const agstar = datasets.agstarByFips?.get(fips) || null;
@@ -460,7 +469,7 @@ export function joinCountyRecord(countyProps, datasets, options = {}) {
     lat: countyProps?.lat ?? biogas?.lat ?? null,
     lon: countyProps?.lon ?? biogas?.lon ?? null,
     stationDistKm: countyProps?.d ?? null,
-    coolingSource: source === 'nasa' && gridCell ? 'nasa' : 'ghcnh',
+    coolingSource: station ? 'ghcnh' : null,
     station,
     gridCell,
     coolingRec,
@@ -482,7 +491,6 @@ export function joinCountyRecord(countyProps, datasets, options = {}) {
 export function joinZctaRecord(zcta5, datasets, options = {}) {
   const zip = normalizeZip5(zcta5);
   if (!zip) return null;
-  const source = options.coolingSource || 'ghcnh';
   const crop = options.crop || 'lettuce';
 
   const cRec = datasets.coolingZctaByCode?.get(zip) || null;
@@ -494,9 +502,9 @@ export function joinZctaRecord(zcta5, datasets, options = {}) {
   const countyFeat = fips ? datasets.countyFeatureByFips?.get(fips) || null : null;
   const station = cRec?.stationId ? datasets.stations?.[cRec.stationId] || null : null;
   const gridCell = cRec?.gridId ? datasets.gridCells?.[cRec.gridId] || null : null;
-  const coolingRec = source === 'nasa' ? (gridCell || station) : (station || gridCell);
+  const coolingRec = station;
   const coolingCrop = coolingRec?.[crop] || null;
-  const altCoolingRec = source === 'nasa' ? station : gridCell;
+  const altCoolingRec = gridCell;
 
   const biogas = fips ? datasets.biogasByFips?.get(fips) || null : null;
   const agstar = fips ? datasets.agstarByFips?.get(fips) || null : null;
@@ -518,7 +526,7 @@ export function joinZctaRecord(zcta5, datasets, options = {}) {
     efomTons: bRec?.efomT ?? 0,
     stationDistKm: cRec?.stationDistKm ?? null,
     gridDistKm: cRec?.gridDistKm ?? null,
-    coolingSource: source === 'nasa' && gridCell ? 'nasa' : 'ghcnh',
+    coolingSource: station ? 'ghcnh' : null,
     station,
     gridCell,
     coolingRec,
@@ -537,21 +545,18 @@ export function joinZctaRecord(zcta5, datasets, options = {}) {
 /**
  * Build deep links into the sibling standalone tools served on the same LAN host.
  */
-export function buildDeepLinks({ zip, state, coolingSource = 'ghcnh', station = null }) {
+export function buildDeepLinks({ zip, state, station = null }) {
   const links = {};
   const cleanZip = normalizeZip5(zip);
   if (cleanZip) {
     const iem = station?.iem || station?.icao || null;
-    if (coolingSource === 'ghcnh' && iem) {
+    if (iem) {
       links.evaluator = `../evaluator/?zip=${encodeURIComponent(cleanZip)}&provider=iem&station=${encodeURIComponent(iem)}`;
       links.evaluatorLabel = `Open ${cleanZip} in Site Evaluator (IEM ${iem})`;
-    } else {
-      links.evaluator = `../evaluator/?zip=${encodeURIComponent(cleanZip)}&provider=nasa`;
-      links.evaluatorLabel = `Open ${cleanZip} in Site Evaluator (NASA POWER)`;
     }
-    links.coolingMap = `../evaluator/map/?zip=${encodeURIComponent(cleanZip)}&source=${encodeURIComponent(coolingSource)}`;
+    links.coolingMap = `../evaluator/map/?zip=${encodeURIComponent(cleanZip)}&source=ghcnh`;
   } else if (state) {
-    links.coolingMap = `../evaluator/map/?state=${encodeURIComponent(state)}&source=${encodeURIComponent(coolingSource)}`;
+    links.coolingMap = `../evaluator/map/?state=${encodeURIComponent(state)}&source=ghcnh`;
   } else {
     links.coolingMap = '../evaluator/map/';
   }
@@ -701,7 +706,7 @@ export function filterScenarioCounties(joinedCounties, criteria = {}) {
     if (coolingFilter === 'pad_or_passive' && cls !== 'pad_vent_strong' && cls !== 'passive_vent_heating') continue;
     if (coolingFilter === 'high_heat' && heat < 2000) continue;
 
-    if (stable2035Only && c.coolingCrop?.shift2035) continue;
+    if (stable2035Only && c.coolingCrop?.shift2035 !== false) continue;
 
     const mwe = c.biogas ? getBiogasMetricValue(c.biogas, biogasStream) : 0;
     if (minBiogasMwe > 0 && (!c.biogas || mwe < minBiogasMwe)) continue;
@@ -755,7 +760,7 @@ export function formatScenarioCsv(matchedCounties, options = {}) {
       c.coolingCrop?.cls || '',
       Number.isFinite(c.coolingCrop?.shares?.pe) ? (c.coolingCrop.shares.pe * 100).toFixed(1) : '',
       Number.isFinite(c.coolingCrop?.med?.heat) ? Math.round(c.coolingCrop.med.heat) : '',
-      c.coolingCrop?.shift2035 ? 'true' : 'false',
+      c.coolingCrop?.shift2035 ?? '',
       c.biogas ? Number(c.biogas.wetMwe || 0).toFixed(3) : '',
       c.biogas ? Number(c.biogas.wetMwth || 0).toFixed(3) : '',
       c.biogas ? Number(c.biogas.combinedMwe || 0).toFixed(3) : '',
