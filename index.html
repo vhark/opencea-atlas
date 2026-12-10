@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenCEA Atlas | Grownetics</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="./">
+      <img class="logo logo-dark" src="assets/logo-white.png" alt="Grownetics">
+      <img class="logo logo-light" src="assets/logo-black.png" alt="Grownetics">
+      <span class="product">OpenCEA Atlas</span>
+    </a>
+
+    <nav class="suite-nav" aria-label="OpenCEA Atlas pages">
+      <a class="active" href="./">Home</a>
+      <a href="./evaluator/map/">Cooling Map</a>
+      <a href="./biogas/">Biogas Map</a>
+      <a href="./greenhouses/">Greenhouse Atlas</a>
+      <a href="./scenario/">Scenario Modeler</a>
+      <a href="./evaluator/">Site Evaluator</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" id="theme-toggle" aria-label="Toggle theme">Archive light</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hub-hero">
+      <div class="eyebrow">Grownetics OpenCEA Atlas · Public preview</div>
+      <h1>Four focused explorers, one shared geographic contract.</h1>
+      <p>
+        Each OpenCEA dataset lives in its own uncluttered explorer below. Open any map on its own page for
+        focused analysis, or launch the <strong>Scenario Modeler</strong> to screen Cooling Siting, Biogas CHP
+        feedstock, and existing protected-production area together on shared US Census 2020 county FIPS and ZCTA5 keys.
+      </p>
+    </section>
+
+    <section class="hub-grid" aria-label="OpenCEA Atlas explorers">
+      <article class="hub-card">
+        <div class="hub-card-top">
+          <span class="eyebrow">Map 1 · Climate Siting</span>
+          <span class="pill ok">National Complete</span>
+        </div>
+        <h2>US Greenhouse Cooling Siting Map</h2>
+        <p>
+          Solitary climate screening explorer comparing ground-level NOAA NCEI GHCNh airport stations against
+          NASA POWER MERRA-2 gridded reanalysis across lettuce (18 C Td) and tomato (20 C Td), with 10-year
+          sparklines, 2035 OLS trends, and ZCTA5 drill-down.
+        </p>
+        <div class="hub-metrics">
+          <span>3,221 US + PR counties</span>
+          <span>33,774 ZCTAs</span>
+          <span>1,805 NOAA stations</span>
+          <span class="pill licence">Public Domain / CC BY 4.0</span>
+        </div>
+        <div class="hub-actions">
+          <a class="action-link primary" href="./evaluator/map/">Open Cooling Map &rarr;</a>
+          <a class="action-link" href="./evaluator/map/?zip=80202">Denver 80202</a>
+          <a class="action-link" href="./evaluator/map/?state=CA">California ZCTAs</a>
+        </div>
+      </article>
+
+      <article class="hub-card">
+        <div class="hub-card-top">
+          <span class="eyebrow">Map 2 · Energy &amp; Heat</span>
+          <span class="pill ok">National Complete</span>
+        </div>
+        <h2>US Biogas Feedstock Map</h2>
+        <p>
+          Solitary biogas feedstock explorer converting USDA NASS 2022 livestock inventories (with (D) suppression
+          bounds) and DOE BT23 wet-waste supply into recoverable CHP electricity (MWe) and thermal heat (MWth),
+          with 15-mile haul catchments, EPA AgSTAR digesters, and EPA EFOM food processors.
+        </p>
+        <div class="hub-metrics">
+          <span>3,143 counties (50 states + DC)</span>
+          <span>33,642 ZCTAs</span>
+          <span>473 AgSTAR digesters</span>
+          <span class="pill licence">Public Domain</span>
+        </div>
+        <div class="hub-actions">
+          <a class="action-link primary" href="./biogas/">Open Biogas Map &rarr;</a>
+        </div>
+      </article>
+
+      <article class="hub-card">
+        <div class="hub-card-top">
+          <span class="eyebrow">Map 3 · Existing Facilities</span>
+          <span class="pill odbl">Footprint layer under development</span>
+        </div>
+        <h2>Greenhouse Atlas</h2>
+        <p>
+          Solitary protected-production explorer pairing nationwide USDA 2022 Census square footage under cover
+          with the Lake County OH and Lancaster County PA Overture/OSM building candidates and
+          60 cm NAIP RGB and Color-Infrared (CIR) aerial inspection chips.
+        </p>
+        <div class="hub-metrics">
+          <span>2,443 USDA counties</span>
+          <span>80 candidate footprints</span>
+          <span>41 clustered ops</span>
+          <span class="pill odbl">ODbL-1.0 (Smoke)</span>
+        </div>
+        <div class="hub-actions">
+          <a class="action-link primary" href="./greenhouses/">Open Greenhouse Atlas &rarr;</a>
+          <a class="action-link" href="./greenhouses/?smoke=39085">Lake OH Footprints</a>
+          <a class="action-link" href="./greenhouses/?smoke=42071">Lancaster PA Footprints</a>
+        </div>
+      </article>
+
+      <article class="hub-card scenario-card">
+        <div class="hub-card-top">
+          <span class="eyebrow">Cross-Layer Workbench</span>
+          <span class="pill ok">All 3 Datasets in Concert</span>
+        </div>
+        <h2>Scenario Modeler</h2>
+        <p>
+          Multi-criteria siting workbench combining Cooling Siting, Biogas CHP electric and thermal potential,
+          and USDA 2022 protected area in concert. Apply live scenario filters (crop target, cooling strategy,
+          minimum MWe, 2035 climate stability, existing hubs) and export matching counties to CSV.
+        </p>
+        <div class="hub-metrics">
+          <span>Client-side FIPS &amp; ZCTA5 join</span>
+          <span>Interactive filters</span>
+          <span>CSV shortlist export</span>
+        </div>
+        <div class="hub-actions">
+          <a class="action-link primary" href="./scenario/">Open Scenario Modeler &rarr;</a>
+          <a class="action-link" href="./scenario/?preset=evap_chp">Evap + Commercial CHP</a>
+          <a class="action-link" href="./scenario/?preset=thermal_chp">Heated Venlo + Dairy CHP</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="hub-strip" aria-label="Single-site psychrometric evaluator">
+      <div>
+        <div class="eyebrow">Single-Site Calculator</div>
+        <h3>CEA Psychrometric Site Evaluator</h3>
+        <p>
+          Run hourly dry-bulb, wet-bulb, and dew-point physics for any US ZIP code or live ASOS/AWOS airport
+          station using the exact same classifier behind Map 1.
+        </p>
+      </div>
+      <div class="hub-actions">
+        <a class="action-link primary" href="./evaluator/">Open Site Evaluator &rarr;</a>
+        <a class="action-link" href="./evaluator/?zip=80202&amp;provider=iem&amp;station=DEN">Denver (IEM DEN)</a>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-head">
+        <h2>Licence Separation (D075)</h2>
+        <span class="sub">Zero file mixing between Public Domain and ODbL-1.0 outputs</span>
+      </div>
+      <p class="card-note">
+        Viewer code is MIT licensed. Cooling Siting (Public Domain / CC BY 4.0), Biogas Feedstock (Public Domain),
+        and USDA 2022 Protected Area (Public Domain) remain strictly separate files from ODbL-1.0 Greenhouse Atlas
+        smoke-test footprints and rollups, joined client-side in the browser only when layered.
+      </p>
+      <div class="callout-links">
+        <span>ODbL-1.0 smoke source files:</span>
+        <a href="./data/greenhouses/smoke/operations.geojson" target="_blank" rel="noopener">operations.geojson</a>
+        <a href="./data/greenhouses/smoke/buildings.geojson" target="_blank" rel="noopener">buildings.geojson</a>
+        <a href="./data/greenhouses/smoke/county-rollups.json" target="_blank" rel="noopener">county-rollups.json</a>
+        <a href="./data/greenhouses/smoke/zcta-rollups.json" target="_blank" rel="noopener">zcta-rollups.json</a>
+        <a href="./data/greenhouses/smoke/validation.json" target="_blank" rel="noopener">validation.json</a>
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <span>OpenCEA Atlas · Grownetics</span>
+      <span>US Census 2020 5-digit county FIPS and ZCTA5 join contract</span>
+    </footer>
+  </main>
+
+  <script>
+    const btn = document.getElementById('theme-toggle');
+    let light = localStorage.getItem('opencea-theme') === 'light';
+    function applyTheme() {
+      document.documentElement.dataset.theme = light ? 'light' : '';
+      btn.textContent = light ? 'Instrument dark' : 'Archive light';
+    }
+    applyTheme();
+    btn.addEventListener('click', () => {
+      light = !light;
+      localStorage.setItem('opencea-theme', light ? 'light' : 'dark');
+      applyTheme();
+    });
+  </script>
+</body>
+</html>

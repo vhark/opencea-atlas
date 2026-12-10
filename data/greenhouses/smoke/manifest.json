@@ -1,0 +1,205 @@
+{
+  "family": "OpenCEA Atlas",
+  "product": "Greenhouse Atlas",
+  "publisher": "Grownetics",
+  "version": "0.1.0",
+  "generatedAtUtc": "2026-12-02T16:47:33+00:00",
+  "scope": "smoke",
+  "aoiId": "smoke_oh_pa_2county",
+  "states": [
+    "OH",
+    "PA"
+  ],
+  "counties": [
+    "39085",
+    "42071"
+  ],
+  "runtimeSeconds": 0.31,
+  "license": "ODbL-1.0",
+  "codeLicense": "MPL-2.0",
+  "joinKeys": {
+    "county": "countyFips (5-digit Census 2020)",
+    "zcta": "zcta5 (5-digit Census 2020)",
+    "canadaRegion": "cduid (StatCan Census Division, planned)"
+  },
+  "datasetLicences": {
+    "buildings.geojson": {
+      "license": "ODbL-1.0",
+      "derivedFromOdbl": true,
+      "reason": "Derived from Overture Maps buildings and OpenStreetMap footprints."
+    },
+    "operations.geojson": {
+      "license": "ODbL-1.0",
+      "derivedFromOdbl": true,
+      "reason": "Clustered from ODbL building footprints; joined with public-domain cooling metrics."
+    },
+    "county-rollups.json": {
+      "license": "ODbL-1.0",
+      "derivedFromOdbl": true,
+      "reason": "County aggregates derived from Overture/OSM footprints carry ODbL share-alike."
+    },
+    "zcta-rollups.json": {
+      "license": "ODbL-1.0",
+      "derivedFromOdbl": true,
+      "reason": "ZCTA5 aggregates derived from Overture/OSM footprints carry ODbL share-alike."
+    },
+    "validation.json": {
+      "license": "Public domain (USDA NASS baseline) / ODbL-1.0 (atlas totals)",
+      "derivedFromOdbl": true,
+      "reason": "Cross-check table joining public-domain USDA 2022 Census totals with ODbL atlas sums."
+    }
+  },
+  "counts": {
+    "buildings": 80,
+    "operations": 41,
+    "counties": 2,
+    "zctas": 21,
+    "osmConfirmedBuildings": 60,
+    "isSmokePlaceholder": true,
+    "sizeClassDistribution": {
+      "industrial": 14,
+      "small": 9,
+      "large": 8,
+      "medium": 5,
+      "micro": 5
+    },
+    "typeDistribution": {
+      "unknown": 80
+    }
+  },
+  "coverage": {
+    "usImagery": "USDA NAIP RGBN (0.6 m GSD) streamed via Microsoft Planetary Computer COGs; CONUS, HI, PR, VI only.",
+    "canadaNote": "Statistics Canada Open Database of Greenhouses (ODG v2.0, Catalogue 32-26-0005, OGL-Canada) covers ~4,900 footprints in 38 municipalities across 4 provinces (not nationwide) and lacks structure types. Automated download from statcan.gc.ca is currently blocked by an anti-bot Security Check; manual browser staging into raw/statcan-odg/ is required.",
+    "globalCrossCheckNote": "Tong et al. 2024 (Zenodo 10907151, 3 m) carries a Planet Labs PBC noncommercial restriction in its description despite CC BY 4.0 metadata; excluded from all inputs and training."
+  },
+  "artifacts": {
+    "buildings.geojson": {
+      "bytes": 86380,
+      "sha256": "04f0064582d61dbb635162a1ca0b216c9d98ea6329e4f74ca8e17656f5a8df0d"
+    },
+    "operations.geojson": {
+      "bytes": 56996,
+      "sha256": "21c8d415b6282ce8575f65c8e16f6adbcfcd750f203f6b2deeb3112afb29b383"
+    },
+    "county-rollups.json": {
+      "bytes": 2267,
+      "sha256": "5dc5c10dd50b241fd2acbdb4d8ad09b0422b0c5417089832f43b8d7b1af8fb40"
+    },
+    "zcta-rollups.json": {
+      "bytes": 24320,
+      "sha256": "151ff7c43e89c204860da09f8b15127701247ddead90451375d93ebfcb90dc2d"
+    },
+    "validation.json": {
+      "bytes": 1232,
+      "sha256": "a71cb956bd03ef8877b79a99ff1b99df505f83ae07db5aba01a4f02ceafe4bd3"
+    }
+  },
+  "sources": [
+    {
+      "id": "census_county_2020",
+      "family": "US Census 2020 Cartographic Boundaries",
+      "filename": "cb_2020_us_county_500k.zip",
+      "publisher": "US Census Bureau",
+      "url": "https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_county_500k.zip",
+      "vintage": "2020 Census (matches NASS 2022 and UGGA biogas/cooling maps)",
+      "licence": "Public domain (17 U.S.C. 105)",
+      "sizeBytes": 12587934,
+      "sha256": "1a45c87a5a0c322514c9d5c9ebcba5eb9df313bd38962f6db56107ba0ccacc6f",
+      "modifiedAtUtc": "2026-12-02T16:01:33+00:00"
+    },
+    {
+      "id": "census_zcta5_2020",
+      "family": "US Census 2020 Cartographic Boundaries",
+      "filename": "cb_2020_us_zcta520_500k.zip",
+      "publisher": "US Census Bureau",
+      "url": "https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_zcta520_500k.zip",
+      "vintage": "2020 Census ZCTA5",
+      "licence": "Public domain (17 U.S.C. 105)",
+      "sizeBytes": 66655314,
+      "sha256": "c69a4ede8aebebfc7ed3a98a9075c6aaa1b75d514a129bc5c662fd806d2f3d17",
+      "modifiedAtUtc": "2026-12-02T16:01:34+00:00"
+    },
+    {
+      "id": "census_tab20_zcta_county",
+      "family": "US Census 2020 ZCTA5-to-County Relationship File",
+      "filename": "tab20_zcta520_county20_natl.txt",
+      "publisher": "US Census Bureau",
+      "url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt",
+      "vintage": "2020 Census",
+      "licence": "Public domain (17 U.S.C. 105)",
+      "sizeBytes": 6821287,
+      "sha256": "3ed41278d637dc249e0323306f68be8a6c234e3090f4de88ef328dee71aeaaaf",
+      "modifiedAtUtc": "2026-12-02T16:01:35+00:00"
+    },
+    {
+      "id": "usda_nass_crops_2022",
+      "family": "USDA NASS 2022 Census of Agriculture",
+      "filename": "qs.crops_20261202.txt.gz",
+      "publisher": "USDA National Agricultural Statistics Service (NASS)",
+      "url": "https://www.nass.usda.gov/sites/default/files/datasets/qs.crops_20261202.txt.gz",
+      "discoveryUrl": "https://www.nass.usda.gov/datasets",
+      "vintage": "2022 Census of Agriculture (SOURCE_DESC=CENSUS, YEAR=2022)",
+      "licence": "Public domain (17 U.S.C. 105)",
+      "sizeBytes": 1136963740,
+      "sha256": "91ca7e8ed02b42942800480d585a9328c2aebb98d9e30155999a9254215260ca",
+      "modifiedAtUtc": "2026-12-02T16:04:14+00:00"
+    },
+    {
+      "id": "overture_maps_buildings_39085",
+      "family": "Overture Maps Buildings",
+      "filename": "overture_fips_39085_2026-11-18.0.parquet",
+      "publisher": "Overture Maps Foundation (incorporating OSM and ML footprints)",
+      "url": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/",
+      "vintage": "2026-11-18.0",
+      "licence": "ODbL-1.0 (buildings theme derivative database)",
+      "sizeBytes": 16267707,
+      "sha256": "aef36b329ef74e3ae4d79a4f23dce92d6302662fb330ebcb9f4bc36475383872",
+      "modifiedAtUtc": "2026-12-02T16:20:00+00:00"
+    },
+    {
+      "id": "overture_maps_buildings_42071",
+      "family": "Overture Maps Buildings",
+      "filename": "overture_fips_42071_2026-11-18.0.parquet",
+      "publisher": "Overture Maps Foundation (incorporating OSM and ML footprints)",
+      "url": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/",
+      "vintage": "2026-11-18.0",
+      "licence": "ODbL-1.0 (buildings theme derivative database)",
+      "sizeBytes": 57193184,
+      "sha256": "aa65b900a85ed05d2435551193caa91d141591f7fad27a398723732601212732",
+      "modifiedAtUtc": "2026-12-02T16:18:03+00:00"
+    },
+    {
+      "id": "osm_greenhouses_42071",
+      "family": "OpenStreetMap",
+      "filename": "osm_greenhouses_fips_42071.parquet",
+      "publisher": "OpenStreetMap contributors (via Overpass API)",
+      "url": "https://overpass-api.de/api/interpreter",
+      "vintage": "Live extract at pipeline run time",
+      "licence": "ODbL-1.0",
+      "sizeBytes": 20045,
+      "sha256": "b81032f351a5d298db19c7de54ef7c47fb76ae53f3c641b77f0c36a47110379e",
+      "modifiedAtUtc": "2026-12-02T16:18:46+00:00"
+    },
+    {
+      "id": "usda_naip_planetary_computer",
+      "family": "USDA NAIP Aerial Imagery",
+      "filename": "streamed-cog-windows",
+      "publisher": "USDA Farm Service Agency (hosted as COGs on Microsoft Planetary Computer)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip",
+      "vintage": "Years searched: [2025, 2024, 2023, 2022] (0.6 m GSD RGBN)",
+      "licence": "Public domain (USDA FSA, 17 U.S.C. 105)"
+    },
+    {
+      "id": "ugga_cooling_siting_map",
+      "family": "OpenCEA Atlas / UGGA Cooling Siting Map",
+      "filename": "stations-national.json + zcta-index.json",
+      "publisher": "Grownetics (psychrometric-calc)",
+      "url": "local:psychrometric-calc/us-cooling-siting-map",
+      "vintage": "2016-2025 NOAA NCEI GHCNh + 2035 linear trend",
+      "licence": "Public domain weather inputs; MIT map code",
+      "sizeBytes": 21684,
+      "sha256": "cd59a805d64b4189f9c237a0136bacb3dd71bf6738eef6dcd33f0baacf9aa8a2",
+      "modifiedAtUtc": "2026-12-02T15:14:39+00:00"
+    }
+  ]
+}

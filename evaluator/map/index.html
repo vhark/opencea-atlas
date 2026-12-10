@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0D1A0D">
+  <meta name="description" content="US Greenhouse Cooling Siting Map by 2020 ZCTA5 and NOAA NCEI GHCNh ground weather stations (with NASA POWER MERRA-2 gridded comparison) and OLS linear extrapolation to 2035.">
+  <title>US Greenhouse Cooling Siting Map | Grownetics</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./map.css">
+</head>
+<body>
+<style>.ocea-ribbon{background:#091309;border-bottom:1px solid #233A1A;padding:6px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font:500 10px/1.2 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#A0AF9A;}.ocea-ribbon-brand{color:#C4D9C8;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}.ocea-ribbon-dot{width:6px;height:6px;background:#52E619;display:inline-block;}.ocea-ribbon-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.ocea-ribbon-nav a{color:#A0AF9A;text-decoration:none;padding:4px 9px;border:1px solid #233A1A;border-radius:5px;}.ocea-ribbon-nav a:hover{color:#C4D9C8;border-color:#6E7F68;}.ocea-ribbon-nav a.ocea-active{color:#52E619;border-color:#52E619;background:rgba(82,230,25,.1);}:root[data-theme='light'] .ocea-ribbon{background:#EAE7E1;border-bottom-color:#CFC9BE;color:#5A5C5E;}:root[data-theme='light'] .ocea-ribbon-brand{color:#2B2C2E;}:root[data-theme='light'] .ocea-ribbon-dot{background:#3D8B04;}:root[data-theme='light'] .ocea-ribbon-nav a{color:#5A5C5E;border-color:#CFC9BE;}:root[data-theme='light'] .ocea-ribbon-nav a.ocea-active{color:#3D8B04;border-color:#3D8B04;background:rgba(61,139,4,.1);}</style>
+<nav class="ocea-ribbon" aria-label="OpenCEA Atlas suite navigation"><a class="ocea-ribbon-brand" href="../../"><span class="ocea-ribbon-dot"></span>OpenCEA Atlas Suite</a><div class="ocea-ribbon-nav"><a href="../../">Home</a><a href="../../evaluator/map/" class="ocea-active">Cooling Map</a><a href="../../biogas/">Biogas Map</a><a href="../../greenhouses/">Greenhouse Atlas</a><a href="../../scenario/">Scenario Modeler</a><a href="../../evaluator/">Site Evaluator</a></div></nav>
+
+<a class="skip-link" href="#map-workspace">Skip to cooling map</a>
+
+<header class="topbar">
+  <a class="wordmark" href="../" aria-label="Grownetics CEA Psychrometric Site Evaluator home">
+    <img id="brand-logo" class="logo" src="../assets/logo-white.png" alt="Grownetics" width="1584" height="474">
+    <span class="product">Cooling siting map</span>
+  </a>
+  <nav class="header-actions" aria-label="Main navigation">
+    <a href="../">Site Evaluator</a>
+    <a href="../lab/">Air-state lab</a>
+    <a href="#validation">Hindcast &amp; sources</a>
+    <button id="theme-toggle" type="button">Archive light</button>
+  </nav>
+</header>
+
+<main>
+  <section class="map-intro" aria-labelledby="map-title">
+    <div class="map-intro-main">
+      <div class="eyebrow">Grownetics · National greenhouse cooling climate screen</div>
+      <h1 id="map-title">US Greenhouse Cooling<br>Siting Map<span class="title-dot">.</span></h1>
+      <p class="what-this-is" id="intro-copy">
+        This map screens US greenhouse cooling strategies across 2020 Census ZIP Code Tabulation Areas (ZCTA5) using
+        ground-level NOAA NCEI GHCNh airport weather station observations (2016-2025, surveyed elevations and measured
+        station pressure) alongside NASA POWER MERRA-2 0.5° × 0.625° gridded reanalysis for side-by-side comparison.
+        Every station and grid cell runs the Site Evaluator's unmodified psychrometric weather classifier
+        (<code>classifyWeather</code>) with an OLS linear trend extrapolation to 2035. It is a site screening tool,
+        not equipment sizing, not a calibrated greenhouse simulation, and not a climate model.
+      </p>
+    </div>
+    <aside class="map-intro-meta" aria-label="Dataset scope">
+      <span id="scope-badge" class="badge loaded">Loading dataset...</span>
+      <p id="scope-summary" class="mono scope-summary">Reading map/data/manifest.json...</p>
+      <div id="quick-regions" class="quick-regions" role="group" aria-label="Quick region views"></div>
+    </aside>
+  </section>
+
+  <section class="map-controls panel" aria-label="Map controls">
+    <div class="controls-top-row">
+      <div class="control-group source-group">
+        <span class="control-label">Weather basis</span>
+        <div id="source-toggle" class="segmented" role="group" aria-label="Weather data basis">
+          <button id="src-ghcnh" type="button" data-source="ghcnh" aria-pressed="true">Ground stations (NOAA GHCNh)</button>
+          <button id="src-nasa" type="button" data-source="nasa" aria-pressed="false">Gridded reanalysis (NASA POWER)</button>
+        </div>
+        <p id="source-note" class="help"></p>
+      </div>
+
+      <div class="control-group crop-group">
+        <span class="control-label">Crop target band</span>
+        <div id="crop-toggle" class="segmented" role="group" aria-label="Crop target band">
+          <button id="crop-lettuce" type="button" data-crop="lettuce" aria-pressed="true">Cool leafy greens (22/18 °C)</button>
+          <button id="crop-tomato" type="button" data-crop="tomato" aria-pressed="false">Warm fruiting crop (26/20 °C)</button>
+        </div>
+        <p id="crop-note" class="help"></p>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <label class="control-group">
+        Map layer
+        <select id="layer-select">
+          <option value="class">Siting class (5-class partition)</option>
+          <option value="pe">Pad-effective hours/yr (10-yr median)</option>
+          <option value="pi">Pad-ineffective hours/yr (10-yr median)</option>
+          <option value="shift">2035 linear trend shift (PI slope &amp; flag)</option>
+          <option value="wb20">Wet-bulb stress (&gt;20 °C, hours/yr)</option>
+        </select>
+      </label>
+
+      <label class="control-group">
+        Region / State view
+        <select id="state-select">
+          <option value="ALL">All loaded regions (US overview)</option>
+        </select>
+      </label>
+
+      <form id="zip-search-form" class="control-group zip-search-group" novalidate>
+        <label for="zip-search">5-digit ZIP search</label>
+        <span class="inline-input">
+          <input id="zip-search" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="e.g. 80202" autocomplete="off">
+          <button id="zip-locate-btn" type="submit">Locate</button>
+        </span>
+        <p id="zip-search-status" class="search-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="control-group export-group">
+        <span class="control-label">Export active view</span>
+        <div class="button-row">
+          <button id="download-csv" type="button">CSV</button>
+          <button id="download-geojson" type="button">GeoJSON</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="map-workspace" class="map-workspace" aria-label="Interactive cooling siting map and detail inspector">
+    <div class="map-stage">
+      <div class="stage-bar">
+        <div class="stage-title-group">
+          <span id="stage-resolution" class="badge">NOAA NCEI GHCNh stations</span>
+          <span id="stage-subtitle" class="mono stage-subtitle">Loading geometry...</span>
+        </div>
+        <div class="stage-actions">
+          <button id="back-overview" type="button" class="quiet" hidden>Overview</button>
+          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="zoom-out" type="button" aria-label="Zoom out">-</button>
+          <button id="zoom-reset" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div id="canvas-wrap" class="canvas-wrap">
+        <canvas id="map-canvas" tabindex="0" aria-label="US greenhouse cooling siting map"></canvas>
+        <div id="map-tooltip" class="map-tooltip" role="status" hidden></div>
+        <div id="map-loading" class="map-loading">Loading map data...</div>
+      </div>
+
+      <div id="map-legend" class="map-legend" aria-label="Map legend"></div>
+      <p id="stage-hint" class="source-line stage-hint">
+        Drag to pan, scroll to zoom. Click any county or station pin in overview to inspect ground-station metrics, or click a state / select from the dropdown to drill into 2020 ZCTA5 polygons.
+      </p>
+    </div>
+
+    <aside id="detail-inspector" class="inspector-panel" aria-live="polite" aria-label="Location detail inspector">
+      <div id="inspector-content" class="inspector-content">
+        <p class="help">Loading siting map data...</p>
+      </div>
+    </aside>
+  </section>
+
+  <section id="validation" class="panel validation-section" aria-labelledby="validation-title">
+    <div class="section-heading">
+      <div>
+        <span class="step">02</span>
+        <h2 id="validation-title">Ground vs gridded benchmarks, hindcast &amp; provenance</h2>
+      </div>
+      <span id="manifest-version" class="badge">Model 0.4.0-screening</span>
+    </div>
+
+    <div class="validation-block comparison-block" id="ground-vs-grid-block" hidden>
+      <p class="eyebrow">Elevation, coastal &amp; valley divergence check</p>
+      <h3>Ground stations (NOAA GHCNh) vs gridded reanalysis (NASA POWER MERRA-2)</h3>
+      <p class="help" id="ground-vs-grid-summary"></p>
+      <div id="comparison-table" class="table-wrap"></div>
+    </div>
+
+    <div class="validation-grid">
+      <div class="validation-block">
+        <p class="eyebrow" id="hindcast-eyebrow">2006-2015 to 2025 linear extrapolation plausibility check</p>
+        <h3>Empirical uncertainty of 10-year OLS trends</h3>
+        <p class="help" id="hindcast-desc">
+          To measure how much a 10-year linear trend misses single-year weather variability, we fit the exact same OLS
+          regression on 2006-2015 observations at US benchmark stations, extrapolated 10 years to 2025, and compared
+          against observed 2025 values. This is a plausibility check, not a calibrated climate forecast.
+        </p>
+        <div id="hindcast-summary" class="hindcast-kpis"></div>
+        <div id="hindcast-table" class="table-wrap"></div>
+      </div>
+
+      <div class="validation-block">
+        <p class="eyebrow">Reproducible lineage</p>
+        <h3>Engine pin &amp; public data sources</h3>
+        <p class="help">
+          Every station and grid cell is classified by the Site Evaluator's unmodified <code>src/physics.js::classifyWeather</code>
+          and <code>src/config.js::makeScenario</code>. All datasets are public-domain US government archives verified by SHA-256 checksum.
+        </p>
+        <dl id="manifest-engine" class="manifest-dl"></dl>
+        <div id="manifest-sources" class="table-wrap"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Grownetics <span class="footer-divider">/</span> US Greenhouse Cooling Siting Map</span>
+  <span>Static-first. Zero runtime dependencies. NOAA NCEI GHCNh + NASA POWER MERRA-2 + US Census 2020 TIGER.</span>
+</footer>
+
+<noscript>
+  <p class="notice">JavaScript is required to render the interactive cooling siting map. Serve this folder with a static HTTP server and enable JavaScript.</p>
+</noscript>
+<script type="module" src="./map.js"></script>
+</body>
+</html>

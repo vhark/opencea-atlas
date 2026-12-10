@@ -1,0 +1,668 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T16:54:42.883Z",
+  "scope": "national",
+  "states": [
+    "AK",
+    "AL",
+    "AR",
+    "AZ",
+    "CA",
+    "CO",
+    "CT",
+    "DC",
+    "DE",
+    "FL",
+    "GA",
+    "HI",
+    "IA",
+    "ID",
+    "IL",
+    "IN",
+    "KS",
+    "KY",
+    "LA",
+    "MA",
+    "MD",
+    "ME",
+    "MI",
+    "MN",
+    "MO",
+    "MS",
+    "MT",
+    "NC",
+    "ND",
+    "NE",
+    "NH",
+    "NJ",
+    "NM",
+    "NV",
+    "NY",
+    "OH",
+    "OK",
+    "OR",
+    "PA",
+    "PR",
+    "RI",
+    "SC",
+    "SD",
+    "TN",
+    "TX",
+    "UT",
+    "VA",
+    "VT",
+    "WA",
+    "WI",
+    "WV",
+    "WY"
+  ],
+  "modelVersion": "0.4.0-screening",
+  "engine": {
+    "physicsPath": "src/physics.js",
+    "physicsSha256": "9edb1a5d0eb7143929f56a14066f7117fea678f2904c215cf08e4dc0263470e1",
+    "configPath": "src/config.js",
+    "configSha256": "c657184285ac7a5ce540f05aee4222118f37ffb3710959c4abd5b7e228873989",
+    "sitingMapPath": "src/siting-map.js",
+    "sitingMapSha256": "48a8902c9cb99cfd86f4ac6da643a95fe5e0cd0a0bc98fe0c573a67c435dec41"
+  },
+  "compute": {
+    "elapsedMs": 245765,
+    "benchmarkElapsedMs": 24810,
+    "workers": 20,
+    "uniqueCells": 2795,
+    "totalZctas": 33774,
+    "hoursPerCellWindow": 87698,
+    "baselineYears": [
+      2016,
+      2025
+    ],
+    "extrapolationTargetYear": 2035,
+    "hindcastYears": [
+      2006,
+      2015
+    ],
+    "hindcastTargetYear": 2025,
+    "ghcnh": {
+      "elapsedMs": 241232,
+      "benchmarkElapsedMs": 29193,
+      "workers": 20,
+      "qualifyingStations": 1805,
+      "minValidYears": 8,
+      "minAnnualCompletenessPct": 85,
+      "distanceStatsKm": {
+        "zctaCount": 33774,
+        "p50": 20.6,
+        "p75": 33.4,
+        "p90": 48.4,
+        "p95": 58.9,
+        "max": 712.6,
+        "within25kmPct": 59.9,
+        "within50kmPct": 91,
+        "within75kmPct": 98.2
+      },
+      "moistureBasis": "NOAA FMH-1 / ASOS standard: dew point calculated with respect to liquid water at all temperatures"
+    }
+  },
+  "sources": [
+    {
+      "datasetId": "noaa_ncei_ghcnh_parquet",
+      "name": "NOAA NCEI GHCNh hourly surface station observations (FM15 METAR Parquet)",
+      "publisher": "NOAA National Centers for Environmental Information (NCEI)",
+      "url": "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly",
+      "vintage": "2016-01-01 to 2025-12-31 (plus 2006-2015 for 12 benchmark stations)",
+      "licence": "US Government work, public domain (17 U.S.C. 105)",
+      "qualifyingStations": 1805
+    },
+    {
+      "datasetId": "ghcnh_stations",
+      "name": "ghcnh-station-list.csv",
+      "path": "data/maps/raw/ghcnh-meta/ghcnh-station-list.csv",
+      "url": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh-station-list.csv",
+      "publisher": "NOAA National Centers for Environmental Information (NCEI)",
+      "vintage": "GHCNh hourly archive (2016-2025)",
+      "licence": "US Government work, public domain (17 U.S.C. 105)",
+      "bytes": 2203945,
+      "sha256": "812ea50bd5efd1b9cc09d5800c55825b3d43b3c5aa75ab17b2848f43b1bfaaef"
+    },
+    {
+      "datasetId": "ghcnh_inventory",
+      "name": "ghcnh-inventory.txt",
+      "path": "data/maps/raw/ghcnh-meta/ghcnh-inventory.txt",
+      "url": "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/doc/ghcnh-inventory.txt",
+      "publisher": "NOAA National Centers for Environmental Information (NCEI)",
+      "vintage": "GHCNh hourly archive (2016-2025)",
+      "licence": "US Government work, public domain (17 U.S.C. 105)",
+      "bytes": 93429630,
+      "sha256": "11197a4835d0fafc991bd2aa9a14d4c3410f7a647f9c3cec06e4d46ca99a7b3b"
+    },
+    {
+      "datasetId": "nasa_power_merra2_zarr",
+      "name": "NASA POWER MERRA-2 hourly surface meteorology (T2M, RH2M, PS)",
+      "publisher": "NASA POWER / NASA GMAO (AWS Open Data)",
+      "url": "https://nasa-power.s3.us-west-2.amazonaws.com/merra2/temporal/power_merra2_hourly_temporal_utc.zarr",
+      "vintage": "2016-01-01 to 2025-12-31 (plus 2006-2015 for 10 hindcast validation cells)",
+      "licence": "Public domain (US government work, NASA POWER open data attribution)",
+      "chunksRequested": 206,
+      "cacheCellsBinSha256": "8d377cb5474fc4453068f2a02b10e84e81cf04411b1e88d3a778c31a7b3b9533",
+      "cacheHindcastBinSha256": "19f2db6478f7114f1e38a9e7419c0829f73fe4a18d52b413e954c7fc73a19462"
+    },
+    {
+      "datasetId": "zcta520",
+      "name": "cb_2020_us_zcta520_500k.zip",
+      "path": "data/maps/raw/cb_2020_us_zcta520_500k.zip",
+      "url": "https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_zcta520_500k.zip",
+      "publisher": "US Census Bureau",
+      "vintage": "2020 Census",
+      "licence": "Public domain (17 U.S.C. 105)",
+      "bytes": 66655314,
+      "sha256": "c69a4ede8aebebfc7ed3a98a9075c6aaa1b75d514a129bc5c662fd806d2f3d17"
+    },
+    {
+      "datasetId": "county20",
+      "name": "cb_2020_us_county_500k.zip",
+      "path": "data/maps/raw/cb_2020_us_county_500k.zip",
+      "url": "https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_county_500k.zip",
+      "publisher": "US Census Bureau",
+      "vintage": "2020 Census",
+      "licence": "Public domain (17 U.S.C. 105)",
+      "bytes": 12587934,
+      "sha256": "1a45c87a5a0c322514c9d5c9ebcba5eb9df313bd38962f6db56107ba0ccacc6f"
+    },
+    {
+      "datasetId": "state20",
+      "name": "cb_2020_us_state_5m.zip",
+      "path": "data/maps/raw/cb_2020_us_state_5m.zip",
+      "url": "https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_state_5m.zip",
+      "publisher": "US Census Bureau",
+      "vintage": "2020 Census",
+      "licence": "Public domain (17 U.S.C. 105)",
+      "bytes": 996748,
+      "sha256": "aedc60e0d1924a9030ee6d39ff0ed27ad7d1b0bc86807ea809391a6b9008ffb3"
+    },
+    {
+      "datasetId": "zcta_county_rel20",
+      "name": "tab20_zcta520_county20_natl.txt",
+      "path": "data/maps/raw/tab20_zcta520_county20_natl.txt",
+      "url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt",
+      "publisher": "US Census Bureau",
+      "vintage": "2020 Census",
+      "licence": "Public domain (17 U.S.C. 105)",
+      "bytes": 6821287,
+      "sha256": "3ed41278d637dc249e0323306f68be8a6c234e3090f4de88ef328dee71aeaaaf"
+    },
+    {
+      "datasetId": "us_zips",
+      "name": "us-zips.json",
+      "path": "data/us-zips.json",
+      "url": "Bundled GeoNames US postal codes (see docs/ENERGY-DATA.md)",
+      "publisher": "GeoNames",
+      "vintage": "Retrieved 2026-09-11",
+      "licence": "CC BY 4.0",
+      "bytes": 3176248,
+      "sha256": "618b154c4f3b93fc88f8738aa859c94ee87cbf52b4c0496ec42bb48bc2641d37"
+    },
+    {
+      "datasetId": "us_zip_timezones",
+      "name": "us-zip-timezones.json",
+      "path": "data/us-zip-timezones.json",
+      "url": "Bundled derived ZIP time zone table (scripts/build-zip-timezones.mjs)",
+      "publisher": "GeoNames / Grownetics",
+      "vintage": "Retrieved 2026-09-11",
+      "licence": "CC BY 4.0 / MIT",
+      "bytes": 13110,
+      "sha256": "5c89c348cc53ffe979debdfafb4dd58d2c07585314d7b6507f2e7ea236c2d88e"
+    }
+  ],
+  "artifacts": {
+    "gridNational": {
+      "path": "map/data/grid-national.json",
+      "bytes": 7993562,
+      "sha256": "07c5e8bb0bc0fbd2b7bfd5725408233aa637a34740859790307baadc8b70d5d1"
+    },
+    "zctaIndex": {
+      "path": "map/data/zcta-index.json",
+      "bytes": 2744354,
+      "sha256": "a33a5654df4b13a85686f3871264d7eeedbc0e5e756dcc3299418cda8d6fb451"
+    },
+    "validation": {
+      "path": "map/data/validation.json",
+      "bytes": 128195,
+      "sha256": "d5813a7c48b5175c344825e7c8dbea9ef180a30761c4e56611c2d06a068e5f38"
+    },
+    "usStatesGeojson": {
+      "path": "map/data/us-states.geojson",
+      "features": 52,
+      "bytes": 155432,
+      "sha256": "2bfe35d60001208444447b876c714d68ee9eba7d9168bad9033a36b66403609d"
+    },
+    "stateGeojsons": [
+      {
+        "state": "AK",
+        "path": "map/data/states/AK.geojson",
+        "features": 245,
+        "epsDeg": 0.005,
+        "bytes": 465940,
+        "sha256": "22f1c13267ed716b95e9c6308b1f49ce6a413f59df0de065005262cc72f6f79f"
+      },
+      {
+        "state": "AL",
+        "path": "map/data/states/AL.geojson",
+        "features": 656,
+        "epsDeg": 0.005,
+        "bytes": 521185,
+        "sha256": "71a7905a7f0b28df909bf0b994138487c66391fdedf8296fe0beed96126288aa"
+      },
+      {
+        "state": "AR",
+        "path": "map/data/states/AR.geojson",
+        "features": 614,
+        "epsDeg": 0.005,
+        "bytes": 481316,
+        "sha256": "4be2a21547b816630f9f611a451faed88cce4951e3487e500246fba5b0b6a25f"
+      },
+      {
+        "state": "AZ",
+        "path": "map/data/states/AZ.geojson",
+        "features": 416,
+        "epsDeg": 0.0032,
+        "bytes": 454974,
+        "sha256": "e69756443586224db49f84b7c03c265fd63627cf9f8b331d6483d9f173b0864f"
+      },
+      {
+        "state": "CA",
+        "path": "map/data/states/CA.geojson",
+        "features": 1803,
+        "epsDeg": 0.016,
+        "bytes": 564049,
+        "sha256": "457eba2eb67eebbd9aa75086028abbafa4b1848cc8c0e2d2be0460ab862cd129"
+      },
+      {
+        "state": "CO",
+        "path": "map/data/states/CO.geojson",
+        "features": 528,
+        "epsDeg": 0.0032,
+        "bytes": 561642,
+        "sha256": "e721ae6470d7f773caaea767f6d3829a960bf21e9bd4e61c3ce9888735bbdd73"
+      },
+      {
+        "state": "CT",
+        "path": "map/data/states/CT.geojson",
+        "features": 288,
+        "epsDeg": 0.0012,
+        "bytes": 183866,
+        "sha256": "dee239e8df91aeb68c413630b91f5995c581faea993cc20206d771023f034693"
+      },
+      {
+        "state": "DC",
+        "path": "map/data/states/DC.geojson",
+        "features": 57,
+        "epsDeg": 0.0012,
+        "bytes": 17978,
+        "sha256": "aa3ce0c99d0ed138e1ffe753a970d916acc944f422d3f05572d94b57da77bd48"
+      },
+      {
+        "state": "DE",
+        "path": "map/data/states/DE.geojson",
+        "features": 68,
+        "epsDeg": 0.0012,
+        "bytes": 85332,
+        "sha256": "07b8ee255cfaf744861b2c06eadcb689c7be3df310ad737c9cde426060ee54c9"
+      },
+      {
+        "state": "FL",
+        "path": "map/data/states/FL.geojson",
+        "features": 1013,
+        "epsDeg": 0.005,
+        "bytes": 495074,
+        "sha256": "cf081834d25df43077a9456241456412e4782b7838ee5f0adaad7da07404c7ba"
+      },
+      {
+        "state": "GA",
+        "path": "map/data/states/GA.geojson",
+        "features": 751,
+        "epsDeg": 0.005,
+        "bytes": 579594,
+        "sha256": "17a074d320042019a1158339a7898693fc5ee6a55aa501512d7d144b12a91135"
+      },
+      {
+        "state": "HI",
+        "path": "map/data/states/HI.geojson",
+        "features": 97,
+        "epsDeg": 0.0012,
+        "bytes": 118802,
+        "sha256": "db4f7a2690b3c86eb9fec96a4433705efbabf354894bde00a57856227bc0a9e7"
+      },
+      {
+        "state": "IA",
+        "path": "map/data/states/IA.geojson",
+        "features": 970,
+        "epsDeg": 0.0075,
+        "bytes": 522591,
+        "sha256": "95a1145ddd2db4065704605dbffc2d15afe86a09be06db5c0eff78182d6b5209"
+      },
+      {
+        "state": "ID",
+        "path": "map/data/states/ID.geojson",
+        "features": 280,
+        "epsDeg": 0.002,
+        "bytes": 596403,
+        "sha256": "6c554f8c4142b0d7f07e657d88010747f980543d9062b84a18f92390d5778f37"
+      },
+      {
+        "state": "IL",
+        "path": "map/data/states/IL.geojson",
+        "features": 1396,
+        "epsDeg": 0.011,
+        "bytes": 519464,
+        "sha256": "79f3f369d8a5a80a4d386aaf7634069b18c821562065cb2fd252783f6a70a3f4"
+      },
+      {
+        "state": "IN",
+        "path": "map/data/states/IN.geojson",
+        "features": 807,
+        "epsDeg": 0.005,
+        "bytes": 512273,
+        "sha256": "fd37cecd26b48ab905aa46a8440e22d4f560edeaa45ab8e18bcf0bb64a640bf2"
+      },
+      {
+        "state": "KS",
+        "path": "map/data/states/KS.geojson",
+        "features": 704,
+        "epsDeg": 0.0032,
+        "bytes": 597907,
+        "sha256": "c8a6236367f912031278a9f17a0b2585f9210b23dc3bc712cbad031feb6eb750"
+      },
+      {
+        "state": "KY",
+        "path": "map/data/states/KY.geojson",
+        "features": 779,
+        "epsDeg": 0.005,
+        "bytes": 532354,
+        "sha256": "37c264fa598af34a5c281e96a361211d142b0640c4c53d544d3784718a4e04ff"
+      },
+      {
+        "state": "LA",
+        "path": "map/data/states/LA.geojson",
+        "features": 539,
+        "epsDeg": 0.0032,
+        "bytes": 502583,
+        "sha256": "441f1e1e47b0c720be6fac6355abf11eedb1fefde3c0b569e6945307328206a8"
+      },
+      {
+        "state": "MA",
+        "path": "map/data/states/MA.geojson",
+        "features": 539,
+        "epsDeg": 0.0012,
+        "bytes": 336369,
+        "sha256": "90a01cac798515a01e14861317db6ebcd76c4d1825ced451180c9f157d5aa916"
+      },
+      {
+        "state": "MD",
+        "path": "map/data/states/MD.geojson",
+        "features": 477,
+        "epsDeg": 0.0012,
+        "bytes": 531682,
+        "sha256": "f2f447b02b424928edeb8bca11bebe003eb9ae8da4578c6d58a5657533de7f22"
+      },
+      {
+        "state": "ME",
+        "path": "map/data/states/ME.geojson",
+        "features": 427,
+        "epsDeg": 0.0012,
+        "bytes": 384456,
+        "sha256": "2b16b0ba65d7f6f13a4350f1dd7bf81c615195bb356e0b3c9731b415e1b9aecf"
+      },
+      {
+        "state": "MI",
+        "path": "map/data/states/MI.geojson",
+        "features": 992,
+        "epsDeg": 0.0075,
+        "bytes": 497623,
+        "sha256": "405f0b0b94cc42cef843eb45575599a31ef1e507a3f5f107e008fc9d2e03a4ff"
+      },
+      {
+        "state": "MN",
+        "path": "map/data/states/MN.geojson",
+        "features": 880,
+        "epsDeg": 0.0075,
+        "bytes": 549859,
+        "sha256": "1d59ce7cf2a56c8cd35300c752e8e5f7ba4af926037ef9ebd2b74778054856cb"
+      },
+      {
+        "state": "MO",
+        "path": "map/data/states/MO.geojson",
+        "features": 1035,
+        "epsDeg": 0.0075,
+        "bytes": 589630,
+        "sha256": "2aa2341d23b968747b5f21eee20070d4629d307d8eaa391fe3e33ff3c864bf9e"
+      },
+      {
+        "state": "MS",
+        "path": "map/data/states/MS.geojson",
+        "features": 427,
+        "epsDeg": 0.0032,
+        "bytes": 526165,
+        "sha256": "4e7585d0bd017656cd037695b38572d250009a036b7e365bdfc770a8e1a47765"
+      },
+      {
+        "state": "MT",
+        "path": "map/data/states/MT.geojson",
+        "features": 369,
+        "epsDeg": 0.005,
+        "bytes": 458208,
+        "sha256": "b4095867283ab66a829c81fa09ed494c951688974df9dd79ae802595be751114"
+      },
+      {
+        "state": "NC",
+        "path": "map/data/states/NC.geojson",
+        "features": 853,
+        "epsDeg": 0.0075,
+        "bytes": 449571,
+        "sha256": "e33377dbda4728ee924f8f7cbe02d2fa60ffcbf4ef9574bd4f0b54ce66dcc396"
+      },
+      {
+        "state": "ND",
+        "path": "map/data/states/ND.geojson",
+        "features": 389,
+        "epsDeg": 0.0012,
+        "bytes": 551922,
+        "sha256": "ea6285b53e713de573b0943c1b9b2df9d41e6410ad0f5d10b100cbbfaedbb0fe"
+      },
+      {
+        "state": "NE",
+        "path": "map/data/states/NE.geojson",
+        "features": 586,
+        "epsDeg": 0.002,
+        "bytes": 576519,
+        "sha256": "734e0158f14a093c346ec19286f786d693a41f7467a54f58aebce13c87979198"
+      },
+      {
+        "state": "NH",
+        "path": "map/data/states/NH.geojson",
+        "features": 246,
+        "epsDeg": 0.0012,
+        "bytes": 165868,
+        "sha256": "f71a4fc89d354745b2fc8e89e3212a132ecb53138f2f2c5acc4b36f5f2f48404"
+      },
+      {
+        "state": "NJ",
+        "path": "map/data/states/NJ.geojson",
+        "features": 598,
+        "epsDeg": 0.0012,
+        "bytes": 457409,
+        "sha256": "8d30681ef90bf644d439fbc0a83fd4079889d6cb2bdcb22c6b95564a633384ff"
+      },
+      {
+        "state": "NM",
+        "path": "map/data/states/NM.geojson",
+        "features": 373,
+        "epsDeg": 0.0032,
+        "bytes": 471269,
+        "sha256": "5ee9caf66522b7f7f228cb4545c49224f9423a2ba008b1dcd6d7afcebf2182c1"
+      },
+      {
+        "state": "NV",
+        "path": "map/data/states/NV.geojson",
+        "features": 180,
+        "epsDeg": 0.0012,
+        "bytes": 351134,
+        "sha256": "2a0827b3243a62e0736bc227ebd6d8eacae78ceff6bebbd8061990560598dc3e"
+      },
+      {
+        "state": "NY",
+        "path": "map/data/states/NY.geojson",
+        "features": 1826,
+        "epsDeg": 0.011,
+        "bytes": 568557,
+        "sha256": "3adfb7c46e93bd5c617773bb87a937719e34a4e978714e2fae27d51dfb21bde4"
+      },
+      {
+        "state": "OH",
+        "path": "map/data/states/OH.geojson",
+        "features": 1233,
+        "epsDeg": 0.0075,
+        "bytes": 550144,
+        "sha256": "17ae182bec55342156606bd1846e386f1ee6487c0d0db6a0a12eeb8084398e6a"
+      },
+      {
+        "state": "OK",
+        "path": "map/data/states/OK.geojson",
+        "features": 664,
+        "epsDeg": 0.005,
+        "bytes": 514251,
+        "sha256": "f9100dc9d78a9ebcbc18289a5b3cf581684c45796cbe7b0fc532e50051be025b"
+      },
+      {
+        "state": "OR",
+        "path": "map/data/states/OR.geojson",
+        "features": 428,
+        "epsDeg": 0.005,
+        "bytes": 462596,
+        "sha256": "f44d228708f17956f800b3524aaf302bcdae642223fe15606809259db8ae1063"
+      },
+      {
+        "state": "PA",
+        "path": "map/data/states/PA.geojson",
+        "features": 1833,
+        "epsDeg": 0.011,
+        "bytes": 575036,
+        "sha256": "038206776a42a04a0b3ccf8684c6298d0d501cb67ba25c954a6e8939f2e597f2"
+      },
+      {
+        "state": "PR",
+        "path": "map/data/states/PR.geojson",
+        "features": 132,
+        "epsDeg": 0.0012,
+        "bytes": 157493,
+        "sha256": "98c34a5d5e28b300f6266e16f5246bde9ec907aee51cd209d898a1dca34e341e"
+      },
+      {
+        "state": "RI",
+        "path": "map/data/states/RI.geojson",
+        "features": 81,
+        "epsDeg": 0.0012,
+        "bytes": 61724,
+        "sha256": "e94592aa91f82e107e0b0e41a00b26cce1d2c1dfb278fdf0143106dececaac5f"
+      },
+      {
+        "state": "SC",
+        "path": "map/data/states/SC.geojson",
+        "features": 424,
+        "epsDeg": 0.0032,
+        "bytes": 448809,
+        "sha256": "9087733b4e32a67bd355b3a0c5807a74f9057a1cc9c38db456a1de31d92bb2b4"
+      },
+      {
+        "state": "SD",
+        "path": "map/data/states/SD.geojson",
+        "features": 375,
+        "epsDeg": 0.0012,
+        "bytes": 554690,
+        "sha256": "85ebe421cdc6406f73aa6eeaee580faf8c4fe6e5f875dc809654e000abb04ba5"
+      },
+      {
+        "state": "TN",
+        "path": "map/data/states/TN.geojson",
+        "features": 638,
+        "epsDeg": 0.005,
+        "bytes": 503828,
+        "sha256": "fc66b829eb6b16d57822866671da27e37318f0e3c469bce77fc3bac5487b6216"
+      },
+      {
+        "state": "TX",
+        "path": "map/data/states/TX.geojson",
+        "features": 1989,
+        "epsDeg": 0.016,
+        "bytes": 757777,
+        "sha256": "e3ef6262da64f7dfd7469bbf15e3b5bb713bf79c1af958ac06efc810b4c358f1"
+      },
+      {
+        "state": "UT",
+        "path": "map/data/states/UT.geojson",
+        "features": 299,
+        "epsDeg": 0.002,
+        "bytes": 467875,
+        "sha256": "5c5823751b141d0e09da83e98a10ccdecc6b5da4f9982827d1075721a8ce09df"
+      },
+      {
+        "state": "VA",
+        "path": "map/data/states/VA.geojson",
+        "features": 903,
+        "epsDeg": 0.005,
+        "bytes": 554717,
+        "sha256": "4a6ac8127709f70641271b5737d7d12649a6d0d4109a9a458b5fc6b0aa7cbdfd"
+      },
+      {
+        "state": "VT",
+        "path": "map/data/states/VT.geojson",
+        "features": 265,
+        "epsDeg": 0.0012,
+        "bytes": 257883,
+        "sha256": "1ef8e94b3c8438ad161657f6265024e5884fe79f7e5e6fdb0dc0029e3477e459"
+      },
+      {
+        "state": "WA",
+        "path": "map/data/states/WA.geojson",
+        "features": 605,
+        "epsDeg": 0.0032,
+        "bytes": 561549,
+        "sha256": "c2701e41c425d4cf82e2403a95431e481c1ebafb8c0f1e34df942620cadddb1d"
+      },
+      {
+        "state": "WI",
+        "path": "map/data/states/WI.geojson",
+        "features": 783,
+        "epsDeg": 0.005,
+        "bytes": 595190,
+        "sha256": "5dfac289bd3297dc087d069e4900634dbe80fd0405e819338bcbb439fa5314c3"
+      },
+      {
+        "state": "WV",
+        "path": "map/data/states/WV.geojson",
+        "features": 738,
+        "epsDeg": 0.0032,
+        "bytes": 565977,
+        "sha256": "d92e13155d04cad1bafeb7cfcbd1796495d7297748844d5068452493d52be543"
+      },
+      {
+        "state": "WY",
+        "path": "map/data/states/WY.geojson",
+        "features": 176,
+        "epsDeg": 0.002,
+        "bytes": 461812,
+        "sha256": "dcffa8b003c054e5cac2183a259231785a7c46358550ef7141c3338c860a6c3b"
+      }
+    ],
+    "stationsNational": {
+      "path": "map/data/stations-national.json",
+      "bytes": 5710727,
+      "sha256": "c5e018d841dcd5377c5c9604b7774fa1b55d5384ab712acb841c9921692d000a"
+    },
+    "usCountiesGeojson": {
+      "path": "map/data/us-counties.geojson",
+      "bytes": 1437362,
+      "sha256": "e1b4f4ca69d1e78eea8c63c468755e82569e8045d18ac531835b9cfdf7a3660d"
+    }
+  },
+  "defaultSource": "ghcnh"
+}

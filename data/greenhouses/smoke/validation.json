@@ -1,0 +1,41 @@
+{
+  "censusYear": 2022,
+  "nassSourceFile": "qs.crops_20261202.txt.gz",
+  "baselineLicence": "Public domain (17 U.S.C. 105)",
+  "atlasComparisonLicence": "ODbL-1.0",
+  "isSmokeSample": true,
+  "caveat": "Smoke run caps candidates and uses an untrained classifier head; ratios test validation plumbing only and do not measure real recall or precision.",
+  "countiesCompared": [
+    {
+      "countyFips": "39085",
+      "countyName": "Lake County",
+      "state": "OH",
+      "atlasBuildingCount": 40,
+      "atlasOperationCount": 12,
+      "atlasAreaSqft": 5175943.2,
+      "usda2022DisclosedSqft": 8431238.0,
+      "usdaHasSuppression": true,
+      "usdaSuppressedCategories": [
+        "propagative",
+        "transplants",
+        "vegetables_herbs"
+      ],
+      "atlasToUsdaDisclosedRatio": 0.6139
+    },
+    {
+      "countyFips": "42071",
+      "countyName": "Lancaster County",
+      "state": "PA",
+      "atlasBuildingCount": 40,
+      "atlasOperationCount": 29,
+      "atlasAreaSqft": 9362871.2,
+      "usda2022DisclosedSqft": 6028174.0,
+      "usdaHasSuppression": true,
+      "usdaSuppressedCategories": [
+        "aquatic_plants",
+        "vegetable_seeds"
+      ],
+      "atlasToUsdaDisclosedRatio": 1.5532
+    }
+  ]
+}

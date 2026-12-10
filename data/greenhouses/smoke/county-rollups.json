@@ -1,0 +1,84 @@
+{
+  "family": "OpenCEA Atlas",
+  "product": "Greenhouse Atlas",
+  "joinKey": "countyFips",
+  "joinKeyStandard": "US Census 2020 5-digit county FIPS",
+  "license": "ODbL-1.0",
+  "derivedFromOdbl": true,
+  "isSmokePlaceholder": true,
+  "count": 2,
+  "byCountyFips": {
+    "39085": {
+      "countyFips": "39085",
+      "countyName": "Lake County",
+      "state": "OH",
+      "coolingLettuceClassCounts": {
+        "closed_mechanical": 8,
+        "hybrid_semi_closed": 4
+      },
+      "count": 12,
+      "operationCount": 12,
+      "buildingCount": 40,
+      "totalAreaM2": 480860.86,
+      "totalAreaSqft": 5175943.2,
+      "medianAreaM2": 36022.53,
+      "medianOperationAreaM2": 36022.53,
+      "medianBuildingAreaM2": 701.27,
+      "areaByTypeM2": {
+        "hoop_high_tunnel": 0.0,
+        "gutter_connected_poly": 0.0,
+        "glass": 0.0,
+        "shade_structure": 0.0,
+        "unknown": 480860.86
+      },
+      "areaBySizeClassM2": {
+        "micro": 0.0,
+        "small": 654.7,
+        "medium": 8416.97,
+        "large": 184002.83,
+        "industrial": 287786.36
+      },
+      "meanTypeConfidence": 0.2811,
+      "osmConfirmedBuildings": 30,
+      "isSmokePlaceholder": true,
+      "derivedFromOdbl": true,
+      "dataLicense": "ODbL-1.0"
+    },
+    "42071": {
+      "countyFips": "42071",
+      "countyName": "Lancaster County",
+      "state": "PA",
+      "coolingLettuceClassCounts": {
+        "closed_mechanical": 24,
+        "hybrid_semi_closed": 5
+      },
+      "count": 29,
+      "operationCount": 29,
+      "buildingCount": 40,
+      "totalAreaM2": 869839.2,
+      "totalAreaSqft": 9362871.2,
+      "medianAreaM2": 3636.89,
+      "medianOperationAreaM2": 3636.89,
+      "medianBuildingAreaM2": 1890.24,
+      "areaByTypeM2": {
+        "hoop_high_tunnel": 0.0,
+        "gutter_connected_poly": 0.0,
+        "glass": 0.0,
+        "shade_structure": 0.0,
+        "unknown": 869839.2
+      },
+      "areaBySizeClassM2": {
+        "micro": 2314.14,
+        "small": 11286.6,
+        "medium": 20674.03,
+        "large": 49145.43,
+        "industrial": 786419.0
+      },
+      "meanTypeConfidence": 0.2844,
+      "osmConfirmedBuildings": 30,
+      "isSmokePlaceholder": true,
+      "derivedFromOdbl": true,
+      "dataLicense": "ODbL-1.0"
+    }
+  }
+}

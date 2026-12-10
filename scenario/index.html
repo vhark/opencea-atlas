@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scenario Modeler | OpenCEA Atlas</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="../">
+      <img class="logo logo-dark" src="../assets/logo-white.png" alt="Grownetics">
+      <img class="logo logo-light" src="../assets/logo-black.png" alt="Grownetics">
+      <span class="product">Scenario Modeler</span>
+    </a>
+
+    <nav class="suite-nav" aria-label="OpenCEA Atlas pages">
+      <a href="../">Home</a>
+      <a href="../evaluator/map/">Cooling Map</a>
+      <a href="../biogas/">Biogas Map</a>
+      <a href="../greenhouses/">Greenhouse Atlas</a>
+      <a class="active" href="../scenario/">Scenario Modeler</a>
+      <a href="../evaluator/">Site Evaluator</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" id="theme-toggle" aria-label="Toggle theme">Archive light</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="page-header">
+      <div>
+        <div class="eyebrow">Cross-Layer Siting Workbench · Cooling x Biogas x Protected Area</div>
+        <h1>Multi-Layer CEA Scenario Modeler</h1>
+        <p>
+          Use all three OpenCEA datasets in concert to screen US counties by greenhouse cooling strategy,
+          biogas CHP electric and thermal capacity, 2035 climate stability, and existing protected-production hubs.
+        </p>
+      </div>
+      <div class="header-stats">
+        <div class="stat-chip">
+          <span class="sv accent" id="stat-matched">--</span>
+          <span class="sl">Matching Counties</span>
+        </div>
+        <div class="stat-chip">
+          <span class="sv" id="stat-mwe">--</span>
+          <span class="sl">Matched Wet MWe</span>
+        </div>
+        <div class="stat-chip">
+          <span class="sv" id="stat-mwth">--</span>
+          <span class="sl">Matched CHP MWth</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="scenario-filters" aria-label="Scenario criteria">
+      <div class="preset-row">
+        <div class="preset-chips" id="preset-chips">
+          <span class="preset-label">Scenarios:</span>
+          <button type="button" data-preset="overview" aria-pressed="true">Co-Location Overview</button>
+          <button type="button" data-preset="evap_chp" aria-pressed="false">Low-Capex Evap + Commercial CHP</button>
+          <button type="button" data-preset="thermal_chp" aria-pressed="false">Heated Venlo + Dairy CHP Heat</button>
+          <button type="button" data-preset="retrofit_hub" aria-pressed="false">Existing GH Hubs + Biogas</button>
+          <button type="button" data-preset="megahub" aria-pressed="false">5+ MWe RNG Hubs</button>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="primary" id="btn-export-csv">Export CSV Shortlist</button>
+          <button type="button" id="btn-reset-filters">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-field">
+          <label for="f-crop">Crop Target</label>
+          <select id="f-crop">
+            <option value="lettuce">Lettuce (18 C Td)</option>
+            <option value="tomato">Tomato (20 C Td)</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="f-cooling">Cooling / Heating Fit</label>
+          <select id="f-cooling">
+            <option value="any">Any climate</option>
+            <option value="evap_friendly">Evap-friendly (Passive / Pad / Shade-Fog)</option>
+            <option value="pad_or_passive">Pad + fan or Passive only</option>
+            <option value="high_heat">High winter heating (&gt;= 2,000 h/yr)</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="f-biogas-min">Min Biogas Feedstock</label>
+          <select id="f-biogas-min">
+            <option value="0">Any (0+ MWe)</option>
+            <option value="0.25">&gt;= 0.25 MWe (Farm scale+)</option>
+            <option value="1">&gt;= 1.0 MWe (Commercial+)</option>
+            <option value="5">&gt;= 5.0 MWe (Hub)</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="f-biogas-stream">Biogas Stream</label>
+          <select id="f-biogas-stream">
+            <option value="wet">Wet Manure (Dairy + Swine)</option>
+            <option value="all_manure">All Livestock Manure</option>
+            <option value="combined">Combined Manure + BT23 Waste</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="f-gh-min">Existing Greenhouses (USDA)</label>
+          <select id="f-gh-min">
+            <option value="0">Any</option>
+            <option value="50000">&gt;= 50k sq ft</option>
+            <option value="250000">&gt;= 250k sq ft</option>
+            <option value="1000000">&gt;= 1.0M sq ft</option>
+            <option value="5000000">&gt;= 5.0M sq ft</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-checks">
+        <div class="check-row">
+          <label class="check-item"><input type="checkbox" id="f-stable2035"> <span>2035 stable cooling only</span></label>
+          <label class="check-item"><input type="checkbox" id="f-req-agstar"> <span>Existing AgSTAR digester in county</span></label>
+          <label class="check-item"><input type="checkbox" id="ov-agstar" checked> <span>Overlay AgSTAR pins</span></label>
+          <div class="segmented" id="source-toggle" aria-label="Weather basis">
+            <button type="button" data-source="ghcnh" aria-pressed="true">NOAA GHCNh</button>
+            <button type="button" data-source="nasa" aria-pressed="false">NASA MERRA-2</button>
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <form class="search-box" id="search-form" autocomplete="off">
+            <input type="search" id="search-input" placeholder="County or ZIP (80202, Fresno)" aria-label="Search county or ZIP">
+            <button type="submit">Go</button>
+          </form>
+          <select id="f-state" aria-label="Filter by state">
+            <option value="ALL">All US States</option>
+          </select>
+          <span class="search-status" id="search-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="stage-col">
+        <div class="stage-head">
+          <div class="stage-title" id="stage-title">National Co-Location Scenario Map</div>
+          <div class="stage-subtitle" id="stage-subtitle">Counties matching your active scenario stay highlighted; non-matching counties dim · Click any county to inspect</div>
+        </div>
+
+        <div class="canvas-frame" id="canvas-wrap">
+          <canvas id="map-canvas" tabindex="0" aria-label="Scenario Modeler map canvas"></canvas>
+          <div class="stage-tools-overlay">
+            <button type="button" id="btn-zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="btn-zoom-out" aria-label="Zoom out">-</button>
+            <button type="button" id="btn-zoom-reset">Reset</button>
+          </div>
+          <div class="map-loading" id="map-loading">Loading Cooling, Biogas, and USDA 2022 datasets...</div>
+          <div class="map-tooltip" id="map-tooltip" hidden></div>
+        </div>
+
+        <div class="legend-bar" id="legend-bar" aria-label="Co-location class legend"></div>
+      </div>
+
+      <aside class="inspector-col" id="inspector" aria-label="Cross-layer county inspector">
+        <div class="loc-header">
+          <div class="eyebrow">3-Layer Scenario Inspector</div>
+          <div class="loc-name">Loading...</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section-card">
+      <div class="section-head">
+        <h2 id="shortlist-title">Matching Counties Shortlist (Top 25 by Biogas MWe)</h2>
+        <span class="sub" id="shortlist-sub">Click any row to inspect · Use Export CSV Shortlist above for the full matching list</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>County</th>
+              <th>Co-Location Class</th>
+              <th>Cooling Fit</th>
+              <th class="num">Heat h/yr</th>
+              <th class="num">Wet MWe</th>
+              <th class="num">CHP MWth</th>
+              <th class="num">USDA Sq Ft</th>
+            </tr>
+          </thead>
+          <tbody id="shortlist-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <span>Scenario Modeler · OpenCEA Atlas · Client-side FIPS &amp; ZCTA5 join</span>
+      <span>CSV exports include Public Domain / CC BY 4.0 county fields only (ODbL smoke layers stay decoupled)</span>
+    </footer>
+  </main>
+
+  <script type="module" src="../src/scenario.js"></script>
+</body>
+</html>

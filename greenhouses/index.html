@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Greenhouse Atlas | OpenCEA Atlas</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="../">
+      <img class="logo logo-dark" src="../assets/logo-white.png" alt="Grownetics">
+      <img class="logo logo-light" src="../assets/logo-black.png" alt="Grownetics">
+      <span class="product">Greenhouse Atlas</span>
+    </a>
+
+    <nav class="suite-nav" aria-label="OpenCEA Atlas pages">
+      <a href="../">Home</a>
+      <a href="../evaluator/map/">Cooling Map</a>
+      <a href="../biogas/">Biogas Map</a>
+      <a class="active" href="../greenhouses/">Greenhouse Atlas</a>
+      <a href="../scenario/">Scenario Modeler</a>
+      <a href="../evaluator/">Site Evaluator</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" id="theme-toggle" aria-label="Toggle theme">Archive light</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="page-header">
+      <div>
+        <div class="eyebrow">Map 3 · Existing Protected Production Inventory</div>
+        <h1>US Greenhouse Atlas</h1>
+        <p>
+          Nationwide USDA 2022 Census protected square footage across 2,443 matched counties (US Public Domain),
+          paired with the Lake County OH and Lancaster County PA Overture/OSM building footprint smoke test and
+          60 cm NAIP RGB + Color-Infrared aerial chips (ODbL-1.0).
+        </p>
+      </div>
+      <div class="header-stats">
+        <div class="stat-chip">
+          <span class="sv accent" id="stat-counties">--</span>
+          <span class="sl">USDA Counties</span>
+        </div>
+        <div class="stat-chip">
+          <span class="sv" id="stat-sqft">--</span>
+          <span class="sl">Disclosed US Sq Ft</span>
+        </div>
+        <div class="stat-chip">
+          <span class="sv">80 / 41</span>
+          <span class="sl">Smoke Bldgs / Ops</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Greenhouse Atlas controls">
+      <div class="toolbar-group" id="scope-tabs">
+        <button type="button" data-scope="ALL" aria-pressed="true">US National (USDA 2022)</button>
+        <button type="button" class="warn-btn" data-scope="SMOKE:39085" aria-pressed="false">Lake County, OH (Smoke)</button>
+        <button type="button" class="warn-btn" data-scope="SMOKE:42071" aria-pressed="false">Lancaster County, PA (Smoke)</button>
+      </div>
+
+      <div class="toolbar-group">
+        <div class="segmented" id="osm-filter" aria-label="Candidate filter" hidden>
+          <button type="button" data-osm="all" aria-pressed="true">All 40 Candidates</button>
+          <button type="button" data-osm="confirmed" aria-pressed="false">Source matches only</button>
+        </div>
+
+        <form class="search-box" id="search-form" autocomplete="off">
+          <input type="search" id="search-input" placeholder="County or ZIP (Fresno, Lake OH, 17543)" aria-label="Search county or ZIP">
+          <button type="submit">Go</button>
+        </form>
+        <select id="state-select" aria-label="Filter by state">
+          <option value="ALL">All US States</option>
+        </select>
+        <span class="search-status" id="search-status" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="stage-col">
+        <div class="stage-head">
+          <div class="stage-title" id="stage-title">USDA 2022 Protected Production Area (All US Counties)</div>
+          <div class="stage-subtitle" id="stage-subtitle">Click any county to inspect crop breakdown · Click amber markers for Lake OH &amp; Lancaster PA building footprints</div>
+        </div>
+
+        <div class="canvas-frame" id="canvas-wrap">
+          <canvas id="map-canvas" tabindex="0" aria-label="Greenhouse Atlas interactive canvas"></canvas>
+          <div class="stage-tools-overlay">
+            <button type="button" id="btn-back-us" hidden>Back to US</button>
+            <button type="button" id="btn-zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="btn-zoom-out" aria-label="Zoom out">-</button>
+            <button type="button" id="btn-zoom-reset">Reset</button>
+          </div>
+          <div class="map-loading" id="map-loading">Loading USDA 2022 protected totals and OH/PA smoke footprints...</div>
+          <div class="map-tooltip" id="map-tooltip" hidden></div>
+        </div>
+
+        <div class="legend-bar" id="legend-bar" aria-label="Greenhouse Atlas legend"></div>
+
+        <div class="callout warn" id="smoke-banner" hidden>
+          <div class="callout-title">Footprint layer under development · Untrained classifier · ODbL-1.0</div>
+          <div>
+            Each county has 40 candidate footprints. Source matches include greenhouse classes in Overture and
+            footprints intersecting a greenhouse polygon in OpenStreetMap. Even a shared edge counts in this sample.
+            Dot color shows total footprint area. Building use and structure type await verification.
+            Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and Overture Maps Foundation.
+          </div>
+          <div class="callout-links">
+            <span>ODbL-1.0 downloads:</span>
+            <a href="../data/greenhouses/smoke/operations.geojson" target="_blank" rel="noopener">operations.geojson</a>
+            <a href="../data/greenhouses/smoke/buildings.geojson" target="_blank" rel="noopener">buildings.geojson</a>
+            <a href="../data/greenhouses/smoke/county-rollups.json" target="_blank" rel="noopener">county-rollups.json</a>
+            <a href="../data/greenhouses/smoke/zcta-rollups.json" target="_blank" rel="noopener">zcta-rollups.json</a>
+            <a href="../data/greenhouses/smoke/validation.json" target="_blank" rel="noopener">validation.json</a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-col" id="inspector" aria-label="Greenhouse Atlas inspector">
+        <div class="loc-header">
+          <div class="eyebrow">Facility &amp; County Inspector</div>
+          <div class="loc-name">Loading...</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section-card">
+      <div class="section-head">
+        <h2>Top 15 US Counties by USDA 2022 Protected Area</h2>
+        <span class="sub">Sum of 11 distinct NASS UNDER PROTECTION SQ FT series · Click any row to highlight</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>County</th>
+              <th>Coverage</th>
+              <th class="num">Disclosed Sq Ft</th>
+              <th class="num">Hectares</th>
+              <th>Top Disclosed Category</th>
+              <th>(D) Suppressed</th>
+            </tr>
+          </thead>
+          <tbody id="top-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <span>Greenhouse Atlas · Part of Grownetics OpenCEA Atlas</span>
+      <span>USDA NASS 2022 baseline: Public Domain · Overture/OSM footprints &amp; rollups: ODbL-1.0</span>
+    </footer>
+  </main>
+
+  <script type="module" src="../src/greenhouses.js"></script>
+</body>
+</html>

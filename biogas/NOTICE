@@ -1,0 +1,42 @@
+THIRD-PARTY DATA AND ATTRIBUTION NOTICES
+
+US Biogas Feedstock Map incorporates derived county and ZCTA5 summaries built
+from the following public US government datasets. All source data is public
+domain unless otherwise noted by its publisher; attribution is preserved below.
+
+1. USDA National Agricultural Statistics Service (NASS)
+   Dataset: 2022 Census of Agriculture, Quick Stats Bulk Animals & Products
+   Source: https://www.nass.usda.gov/datasets
+   Licence: Public domain (17 U.S.C. 105)
+
+2. US Environmental Protection Agency (EPA) AgSTAR Program
+   Dataset: Livestock Anaerobic Digester Database (updated July 2025)
+   Source: https://www.epa.gov/sites/default/files/2020-10/agstar-livestock-ad-database.xlsx
+   Licence: Public domain (17 U.S.C. 105)
+
+3. US Department of Energy (DOE) / Oak Ridge National Laboratory (ORNL)
+   Dataset: 2023 Billion-Ton Report (BT23), Bioenergy Knowledge Discovery Framework
+   County wet-waste supply tables (August 2024 release: Food_waste, Sludge,
+   FOG_brown_grease, FOG_yellow_grease, FOG_animal_fats, and Manure_animal reference)
+   Source: https://bioenergykdf.ornl.gov/
+   Licence: Public domain (US DOE / ORNL)
+
+4. US Environmental Protection Agency (EPA) Region 9
+   Dataset: Excess Food Opportunities Map 3.1 (updated September 2025)
+   Tables: FoodManufacturersAndProcessors.xlsx, AnaerobicDigestionFacilities.xlsx
+   Source: https://epa.maps.arcgis.com/sharing/rest/content/items/62103e6a6f004217b9ee49fdfd1c2615/data
+   Licence: Public domain (US EPA)
+
+5. US Census Bureau
+   Datasets: 2020 Cartographic Boundary Files (cb_2020_us_county_500k.zip,
+   cb_2020_us_zcta520_500k.zip) and 2020 ZCTA5-to-County Relationship File
+   (tab20_zcta520_county20_natl.txt)
+   Source: https://www2.census.gov/geo/tiger/GENZ2020/
+   Licence: Public domain (17 U.S.C. 105)
+
+6. Conversion Factor Literature References
+   - ASABE Standard D384.2: Manure Production and Characteristics
+   - USDA-NRCS Agricultural Waste Management Field Handbook (AWMFH), Ch. 4
+   - US EPA Inventory of U.S. Greenhouse Gas Emissions and Sinks, Annex 3.11 (Manure Management)
+   - IPCC 2006 Guidelines for National Greenhouse Gas Inventories, Vol. 4, Ch. 10, Eq. 10.23
+   - NREL Technical Report TP-6A20-60178 (Biogas Potential in the United States)
