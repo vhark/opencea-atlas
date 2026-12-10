@@ -11,20 +11,14 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="./map.css">
   <link rel="stylesheet" href="../assets/atlas-theme.css">
+<link rel="stylesheet" href="../../assets/atlas-ui.css">
+<script type="module" src="../../assets/atlas-tour.js"></script>
 </head>
 <body>
-<style>.ocea-ribbon{background:#091309;border-bottom:1px solid #233A1A;padding:6px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font:500 10px/1.2 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#A0AF9A;}.ocea-ribbon-brand{color:#C4D9C8;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}.ocea-ribbon-dot{width:6px;height:6px;background:#52E619;display:inline-block;}.ocea-ribbon-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.ocea-ribbon-nav a{color:#A0AF9A;text-decoration:none;padding:4px 9px;border:1px solid #233A1A;border-radius:5px;}.ocea-ribbon-nav a:hover{color:#C4D9C8;border-color:#6E7F68;}.ocea-ribbon-nav a.ocea-active{color:#52E619;border-color:#52E619;background:rgba(82,230,25,.1);}:root[data-theme='light'] .ocea-ribbon{background:#EAE7E1;border-bottom-color:#CFC9BE;color:#5A5C5E;}:root[data-theme='light'] .ocea-ribbon-brand{color:#2B2C2E;}:root[data-theme='light'] .ocea-ribbon-dot{background:#3D8B04;}:root[data-theme='light'] .ocea-ribbon-nav a{color:#5A5C5E;border-color:#CFC9BE;}:root[data-theme='light'] .ocea-ribbon-nav a.ocea-active{color:#3D8B04;border-color:#3D8B04;background:rgba(61,139,4,.1);}</style>
-<nav class="ocea-ribbon" aria-label="OpenCEA Atlas suite navigation"><a class="ocea-ribbon-brand" href="../../"><span class="ocea-ribbon-dot"></span>OpenCEA Atlas Suite</a><div class="ocea-ribbon-nav"><a href="../../">Home</a><a href="../../evaluator/map/" class="ocea-active">Cooling Map</a><a href="../../biogas/">Biogas Map</a><a href="../../greenhouses/">Greenhouse Atlas</a><a href="../../scenario/">Scenario Modeler</a><a href="../../evaluator/">Site Evaluator</a></div><atlas-theme-toggle></atlas-theme-toggle></nav>
-
 <a class="skip-link" href="#map-workspace">Skip to cooling map</a>
 
-<header class="topbar">
-  <a class="wordmark" href="../" aria-label="Grownetics CEA Psychrometric Site Evaluator home">
-    <img id="brand-logo" class="logo" src="../assets/logo-white.png" alt="Grownetics" width="1584" height="474">
-    <span class="product">Cooling siting map</span>
-  </a>
+<header class="atlas-site-header"><div class="atlas-site-bar"><a class="atlas-site-brand" href="../../"><img src="../../assets/logo-black.png" class="atlas-brand-light" alt="Grownetics" width="88" height="26"><img src="../../assets/logo-white.png" class="atlas-brand-dark" alt="Grownetics" width="88" height="26"><span>OpenCEA Atlas</span></a><nav class="atlas-site-nav" aria-label="OpenCEA Atlas pages"><a href="../../">Home</a><a href="../../evaluator/map/" aria-current="page">Cooling Map</a><a href="../../biogas/">Biogas Map</a><a href="../../greenhouses/">Greenhouse Atlas</a><a href="../../scenario/">Scenario Modeler</a><a href="../../evaluator/">Site Evaluator</a></nav><div class="atlas-header-actions"><button type="button" data-atlas-tour="cooling" aria-haspopup="dialog" hidden>Tour</button><a href="../../docs/">Docs</a><a href="https://github.com/vhark/opencea-atlas/tree/pages-clean-20261210">GitHub</a><atlas-theme-toggle></atlas-theme-toggle></div></div></header><header class="topbar atlas-page-tools">
   <nav class="header-actions" aria-label="Main navigation">
-    <a href="../">Site Evaluator</a>
     <a href="../lab/">Air-state lab</a>
     <a href="#validation">Hindcast &amp; sources</a>
   </nav>
