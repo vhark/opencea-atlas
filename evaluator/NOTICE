@@ -1,0 +1,42 @@
+CEA Psychrometric Site Evaluator
+Copyright (c) 2026 Grownetics
+Licensed under the MIT License, see LICENSE.
+
+Third-party software and datasets retain their own licenses and terms.
+
+- PsychroLib 2.5.0 (psychrometric functions), MIT. Pinned source and upstream
+  license: vendor/psychrolib.js and vendor/PSYCHROLIB-LICENSE.txt.
+- NOAA NCEI Global Historical Climatology Network hourly (GHCNh) surface
+  station observations (FM15 METAR Parquet archive, station list, and inventory):
+  US Government work, public domain (17 U.S.C. 105). Source:
+  https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly
+  Provenance and SHA-256 values are recorded in map/data/manifest.json.
+- NASA POWER hourly meteorology and solar: US government data. Provenance,
+  request URLs and SHA-256 values are recorded in the weather snapshots and
+  map/data/manifest.json (including NASA POWER MERRA-2 AWS Open Data Zarr store:
+  https://nasa-power.s3.us-west-2.amazonaws.com/merra2/temporal/power_merra2_hourly_temporal_utc.zarr).
+- US Census Bureau 2020 TIGER/Line cartographic boundary files (ZCTA5, county,
+  state) and 2020 ZCTA5-to-County relationship file: US public domain
+  (17 U.S.C. 105). Provenance, direct URLs and SHA-256 values are recorded in
+  map/data/manifest.json.
+- Iowa Environmental Mesonet station observations and NOAA NCEI daily
+  summaries: US government data, provenance recorded per snapshot.
+- US Energy Information Administration EIA-861M prices, EPA eGRID2023 and the
+  EPA Power Profiler ZIP mapping: US public domain. Coverage, vintages and
+  checksums are documented in docs/ENERGY-DATA.md.
+- GeoNames US postal-code dataset: see docs/ENERGY-DATA.md for the attribution
+  and license recorded with the download.
+
+Grownetics brand names, marks and visual identity are not licensed as
+trademarks by the MIT license above. Tools use Instrument mode; documents use Archive mode.
+
+Model 0.3.0-screening uses scenario schema 2. Weather snapshots retain schema 1.
+Engineering sources are cited for applicability, not as endorsements or product
+performance guarantees: UGA Bulletin 792; Shamshiri et al. (2018),
+doi:10.25165/j.ijabe.20181101.3210; Shao et al. (2021),
+doi:10.1016/j.buildenv.2021.107766; Chen et al. (2022),
+doi:10.25165/j.ijabe.20221501.6872; EnergyPlus 24.1 Engineering Reference,
+air-to-air sensible and latent heat exchangers; Maslak and Nimmermark,
+doi:10.23986/afsci.58936; Sapounas et al., doi:10.3390/agronomy10111739.
+These publications retain their own rights. See docs/COMPONENT-PARAMETERS.md
+for links, evidence status and limits. No manufacturer ratings are inferred.

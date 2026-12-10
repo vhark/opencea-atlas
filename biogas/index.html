@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="assets/atlas-theme.js"></script>
+  <title>US Biogas Feedstock Map | Grownetics</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/atlas-theme.css">
+</head>
+<body>
+<style>.ocea-ribbon{background:#091309;border-bottom:1px solid #233A1A;padding:6px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font:500 10px/1.2 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#A0AF9A;}.ocea-ribbon-brand{color:#C4D9C8;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}.ocea-ribbon-dot{width:6px;height:6px;background:#52E619;display:inline-block;}.ocea-ribbon-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.ocea-ribbon-nav a{color:#A0AF9A;text-decoration:none;padding:4px 9px;border:1px solid #233A1A;border-radius:5px;}.ocea-ribbon-nav a:hover{color:#C4D9C8;border-color:#6E7F68;}.ocea-ribbon-nav a.ocea-active{color:#52E619;border-color:#52E619;background:rgba(82,230,25,.1);}:root[data-theme='light'] .ocea-ribbon{background:#EAE7E1;border-bottom-color:#CFC9BE;color:#5A5C5E;}:root[data-theme='light'] .ocea-ribbon-brand{color:#2B2C2E;}:root[data-theme='light'] .ocea-ribbon-dot{background:#3D8B04;}:root[data-theme='light'] .ocea-ribbon-nav a{color:#5A5C5E;border-color:#CFC9BE;}:root[data-theme='light'] .ocea-ribbon-nav a.ocea-active{color:#3D8B04;border-color:#3D8B04;background:rgba(61,139,4,.1);}</style>
+<nav class="ocea-ribbon" aria-label="OpenCEA Atlas suite navigation"><a class="ocea-ribbon-brand" href="../"><span class="ocea-ribbon-dot"></span>OpenCEA Atlas Suite</a><div class="ocea-ribbon-nav"><a href="../">Home</a><a href="../evaluator/map/">Cooling Map</a><a href="../biogas/" class="ocea-active">Biogas Map</a><a href="../greenhouses/">Greenhouse Atlas</a><a href="../scenario/">Scenario Modeler</a><a href="../evaluator/">Site Evaluator</a></div><atlas-theme-toggle></atlas-theme-toggle></nav>
+
+  <header class="topbar">
+    <a class="wordmark" href="./" aria-label="Grownetics US Biogas Feedstock Map">
+      <img class="logo logo-dark" src="assets/logo-white.png" alt="Grownetics">
+      <img class="logo logo-light" src="assets/logo-black.png" alt="Grownetics">
+      <span class="product">US Biogas Feedstock Map</span>
+    </a>
+    <div class="header-actions">
+      <span class="scope-pill" id="scope-pill">Loading dataset...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro-strip" aria-labelledby="page-title">
+      <div>
+        <span class="eyebrow">County &amp; ZIP (ZCTA5) Biogas Feedstock Screening</span>
+        <h1 id="page-title">Livestock manure &amp; organic waste potential<span class="title-dot">.</span></h1>
+        <p class="what-this-is">
+          <strong>What this is:</strong> a county and 5-digit ZIP (ZCTA5) screening map converting 2022 USDA Census of Agriculture livestock inventories and DOE 2023 Billion-Ton (BT23) wet-waste supply tables into recoverable methane (m3 CH4/yr at 20 C, 1 atm), continuous biogas CHP electricity (MWe at 33% efficiency) and thermal heat (MWth at 45% efficiency, suitable for co-located greenhouse heating), overlaid with existing EPA AgSTAR livestock digesters and EPA EFOM industrial food processors.
+        </p>
+      </div>
+      <div class="scope-caveat">
+        <strong>What this is not:</strong> regional screening only, not site engineering, not feedstock contracting, and not a financial pro forma. County totals do not establish single-farm manure availability, collection-system compatibility, haulage economics, permitting, or utility interconnection. DOE BT23 manure and EPA EFOM industrial food waste are kept strictly as independent reference overlays and are never summed into primary totals.
+      </div>
+    </section>
+
+    <section class="controls-bar" aria-label="Map controls">
+      <div class="control-field control-layer">
+        <label for="layer-select">Map Layer</label>
+        <select id="layer-select">
+          <option value="wet_manure">Wet manure headline tier (dairy + swine)</option>
+          <option value="all_manure">All livestock manure (incl. feedlot + poultry)</option>
+          <option value="combined">Combined manure + organic waste (BT23)</option>
+          <option value="net_remaining">Net remaining after existing AgSTAR digesters</option>
+          <option value="spatial_density">15-mile uniform spatial density (kWe / 100 km2)</option>
+          <option value="efom_overlay">Industrial food-waste processors (EPA EFOM overlay)</option>
+        </select>
+      </div>
+
+      <div class="control-field control-state">
+        <label for="state-select">State Scope</label>
+        <select id="state-select">
+          <option value="ALL">Loading states...</option>
+        </select>
+      </div>
+
+      <div class="control-resolution">
+        <label style="font:var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);">Geometry</label>
+        <div class="segmented" role="group" aria-label="Map resolution">
+          <button type="button" id="res-counties" aria-pressed="true">Counties</button>
+          <button type="button" id="res-zctas" aria-pressed="false">ZIPs (ZCTA5)</button>
+        </div>
+      </div>
+
+      <div class="control-field control-search">
+        <label for="search-input">County or 5-Digit ZIP</label>
+        <input type="search" id="search-input" placeholder="e.g. Tulare, San Bernardino, 93274" autocomplete="off">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+
+      <label class="control-toggle" for="agstar-toggle">
+        <input type="checkbox" id="agstar-toggle" checked>
+        <span>AgSTAR digesters</span>
+      </label>
+
+      <div class="control-exports">
+        <button type="button" id="download-csv">CSV</button>
+        <button type="button" id="download-geojson">GeoJSON</button>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Interactive map and county inspector">
+      <div class="map-card">
+        <div class="map-stage" id="map-stage">
+          <canvas id="map-canvas" tabindex="0" aria-label="Interactive US Biogas Feedstock Map"></canvas>
+          <div class="map-status-overlay" id="map-status">Albers Equal-Area Conic | Loading...</div>
+          <div class="map-zoom-controls" aria-label="Zoom controls">
+            <button type="button" id="zoom-in" title="Zoom in">+</button>
+            <button type="button" id="zoom-out" title="Zoom out">-</button>
+            <button type="button" id="zoom-reset" title="Reset view">Reset</button>
+          </div>
+          <div id="map-tooltip" class="map-tooltip" hidden></div>
+        </div>
+        <div class="map-legend">
+          <div class="legend-items" id="legend-items"></div>
+          <div class="legend-note" id="legend-note">Hover to inspect, click to pin county or ZIP, scroll to zoom, drag to pan.</div>
+        </div>
+      </div>
+
+      <aside class="inspector" id="inspector" aria-live="polite">
+        <div class="inspector-head">
+          <div>
+            <span class="eyebrow">Feedstock Inspector</span>
+            <h2>Loading data...</h2>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="details-grid" aria-label="Empirical validation and methodology">
+      <article class="info-card">
+        <span class="eyebrow">Empirical Calibration (EPA AgSTAR July 2025)</span>
+        <h2>Per-stream digester deployment validation</h2>
+        <p>
+          Commercial US livestock digesters predominantly process liquid or slurry manure from confined dairy and swine operations. Dry dirt-lot beef manure loses volatile solids aerobically and carries high grit; dry poultry litter carries high ammonia and requires dilution or co-digestion. Separating headline wet-slurry manure from dry-lot and poultry litter reflects observed national deployment across Tier 3+ (&gt;= 1.0 MWe) counties.
+        </p>
+        <div class="table-wrap" id="validation-table-wrap">
+          <p class="mono">Loading validation metrics...</p>
+        </div>
+        <p class="mono" id="validation-recall-note" style="font-size:11px;color:var(--ink-3);"></p>
+      </article>
+
+      <article class="info-card">
+        <span class="eyebrow">Conversion Basis &amp; Public Data Provenance</span>
+        <h2>Cited physical constants &amp; coverage limits</h2>
+        <p>
+          Methane volumes are standardized at 20 C, 1 atm (IPCC 2006 Vol. 4 Ch. 10 Eq. 10.23 density 0.67 kg CH4/m3, LHV 9.31 kWh_th/m3; US EPA GHG Inventory Annex 3.11 uses 0.662 kg/m3 at ~22 C, ~1.2% lower with zero county tier shifts). Biogas CHP output assumes 33% electrical efficiency (3.07 kWh_e/m3 CH4) and 45% recoverable thermal heat (4.19 kWh_th/m3 CH4). FOG methane is capped at 25% of base manure, food waste, and sludge CH4 to reflect digester lipid-loading limits. Organic waste volumes use the DOE/ORNL BT23 <code>mature-market medium</code> scenario, which models projected future-market supply rather than current spot availability.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Stream</th>
+                <th>Group</th>
+                <th class="num">Recoverable CH4</th>
+                <th>Basis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="strong">Dairy cows</td><td>Wet manure</td><td class="num">337.1 m3/head/yr</td><td>ASABE D384.2; EPA Annex 3.11</td></tr>
+              <tr><td class="strong">Hogs &amp; pigs</td><td>Wet manure</td><td class="num">27.1 m3/head/yr</td><td>ASABE D384.2; EPA Annex 3.11</td></tr>
+              <tr><td class="strong">Feedlot beef</td><td>Dry-lot</td><td class="num">126.8 m3/head/yr</td><td>ASABE D384.2; EPA Annex 3.11</td></tr>
+              <tr><td class="strong">Layers / Broilers / Turkeys</td><td>Dry litter</td><td class="num">1.21 / 0.49 / 3.12</td><td>ASABE D384.2; IPCC</td></tr>
+              <tr><td class="strong">Food waste (BT23 future-market)</td><td>Organic waste</td><td class="num">78.2 m3/wet ton</td><td>2,500 Btu/lb; NREL TP-6A20-60178</td></tr>
+              <tr><td class="strong">Biosolids / sludge (BT23 future-market)</td><td>Organic waste</td><td class="num">170 m3/dry ton</td><td>6,500 Btu/lb; NREL TP-6A20-60178</td></tr>
+              <tr><td class="strong">FOG (BT23 future-market, 25% capped)</td><td>Organic waste</td><td class="num">590 m3/dry ton</td><td>17,000 Btu/lb; NREL / WEF</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="source-list" id="provenance-list"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <span>Grownetics | US Biogas Feedstock Map (MIT Licence)</span>
+    <span id="footer-meta">Sources: USDA NASS 2022, DOE/ORNL BT23, EPA AgSTAR 2025, EPA EFOM 3.1, US Census 2020</span>
+  </footer>
+
+  <script type="module" src="src/map.js"></script>
+</body>
+</html>

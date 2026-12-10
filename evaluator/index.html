@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#F3F0ED">
+  <script src="assets/atlas-theme.js"></script>
+  <meta name="description" content="Compare climate-control strategies against historical weather. An open, assumption-based screening tool for controlled-environment agriculture.">
+  <title>CEA Psychrometric Site Evaluator | Grownetics</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Bump ?v= whenever styles.css changes. There is no build step, so a stale browser cache is
+       otherwise invisible and will silently hide a CSS edit. -->
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script type="module" src="src/app.js"></script>
+  <link rel="stylesheet" href="assets/atlas-theme.css">
+</head>
+<body>
+<style>.ocea-ribbon{background:#091309;border-bottom:1px solid #233A1A;padding:6px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font:500 10px/1.2 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#A0AF9A;}.ocea-ribbon-brand{color:#C4D9C8;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}.ocea-ribbon-dot{width:6px;height:6px;background:#52E619;display:inline-block;}.ocea-ribbon-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.ocea-ribbon-nav a{color:#A0AF9A;text-decoration:none;padding:4px 9px;border:1px solid #233A1A;border-radius:5px;}.ocea-ribbon-nav a:hover{color:#C4D9C8;border-color:#6E7F68;}.ocea-ribbon-nav a.ocea-active{color:#52E619;border-color:#52E619;background:rgba(82,230,25,.1);}:root[data-theme='light'] .ocea-ribbon{background:#EAE7E1;border-bottom-color:#CFC9BE;color:#5A5C5E;}:root[data-theme='light'] .ocea-ribbon-brand{color:#2B2C2E;}:root[data-theme='light'] .ocea-ribbon-dot{background:#3D8B04;}:root[data-theme='light'] .ocea-ribbon-nav a{color:#5A5C5E;border-color:#CFC9BE;}:root[data-theme='light'] .ocea-ribbon-nav a.ocea-active{color:#3D8B04;border-color:#3D8B04;background:rgba(61,139,4,.1);}</style>
+<nav class="ocea-ribbon" aria-label="OpenCEA Atlas suite navigation"><a class="ocea-ribbon-brand" href="../"><span class="ocea-ribbon-dot"></span>OpenCEA Atlas Suite</a><div class="ocea-ribbon-nav"><a href="../">Home</a><a href="../evaluator/map/">Cooling Map</a><a href="../biogas/">Biogas Map</a><a href="../greenhouses/">Greenhouse Atlas</a><a href="../scenario/">Scenario Modeler</a><a href="../evaluator/" class="ocea-active">Site Evaluator</a></div><atlas-theme-toggle></atlas-theme-toggle></nav>
+
+<a id="skip-link" class="skip-link" href="#workspace">Skip to analysis</a>
+<div class="orbital" aria-hidden="true"><svg viewBox="0 0 800 800" fill="none"><circle cx="400" cy="400" r="380" stroke="#F5F5F0" stroke-width="1"../><circle cx="400" cy="400" r="280" stroke="#F5F5F0" stroke-width="0.5"../><circle cx="400" cy="120" r="4" fill="#4DB405"../></svg></div>
+<header class="topbar">
+  <a class="wordmark" href="./" aria-label="CEA Psychrometric Site Evaluator home"><img class="logo" src="assets/logo-white.png" alt="Grownetics" width="1584" height="474"><span class="product">Site Evaluator</span></a>
+  <div class="header-actions"><div id="view-switch" class="segmented viewswitch" role="tablist" aria-label="Workspace view"><button id="analyze-tab" type="button" role="tab" aria-selected="true" aria-controls="analyze-view" tabindex="0">Analyze</button><button id="learn-tab" type="button" role="tab" aria-selected="false" aria-controls="learn-view" tabindex="-1">Learn</button></div><button id="tour-button" type="button" class="tour-button">Take the tour</button><a href="map/">Cooling map</a><a href="lab/">Air-state lab</a><a href="#sources">Sources &amp; limits</a><span class="version">Screening 0.4.0</span></div>
+</header>
+<main>
+<div id="analyze-view" role="tabpanel" aria-labelledby="analyze-tab" tabindex="-1">
+  <section class="intro" aria-labelledby="title">
+    <div><div class="eyebrow">Grownetics · historical-climate &amp; equipment screening</div><h1 id="title">CEA Psychrometric<br>Site Evaluator<span class="title-dot">.</span></h1><p class="subtitle">Climate capability. Clearer investments.</p></div>
+    <p class="intro-note">Start with the weather.<br>Compare what your equipment can change.<br><strong>Keep the assumptions in view.</strong></p>
+  </section>
+  <section class="location-panel panel" aria-labelledby="location-title">
+    <div class="section-heading"><div><span class="step">01</span><h2 id="location-title">Set the climate context</h2></div><span id="weather-badge" class="badge">No weather loaded</span></div>
+    <form id="weather-form">
+      <div class="weather-grid">
+        <label>US ZIP code<span class="inline-input"><input id="zip" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" aria-describedby="location-description" placeholder="ZIP"><button id="lookup-zip" type="button">Locate</button></span></label>
+        <label>Start date <span class="unit">local day</span><input id="start-date" type="date" value="2025-01-01" required></label>
+        <label>End date <span class="unit">local day, inclusive</span><input id="end-date" type="date" value="2025-12-31" required></label>
+        <label><span data-term="gridded">Weather source</span><select id="weather-provider"></select></label>
+        <button id="fetch-weather" class="primary" type="submit">Retrieve weather</button><button id="cancel-weather" type="button" hidden>Cancel retrieval</button>
+      </div>
+      <div class="context-bottom"><p id="location-description">Enter a US ZIP code and select Locate. A ZIP resolves to a catalog centroid, not an exact facility location.</p></div>
+      <details class="location-details"><summary>Coordinates, time zone &amp; station</summary><div class="four-grid">
+        <label>Latitude <span class="unit">° north</span><input id="latitude" type="number" min="-90" max="90" step="any" required></label>
+        <label>Longitude <span class="unit">° east</span><input id="longitude" type="number" min="-180" max="180" step="any" required></label>
+        <label><span data-term="ziptz">IANA time zone</span><input id="timezone" placeholder="America/Denver" required></label>
+        <label><span data-term="station">Observation station</span> <span class="unit">IEM identifier</span><input id="station" maxlength="12" aria-describedby="station-note" placeholder="e.g. DEN"></label>
+      </div><p id="station-note" class="help">A station is a real instrument at a fixed place, usually an airport, so it does not follow the ZIP when you change it. Set it yourself for the site you are screening. Once weather arrives the tool tells you how far that station sits from your coordinates, so you can judge whether it speaks for your site. Sunlight comes from a separate satellite source either way, never from the station.</p></details>
+      <div id="provider-key-row" class="provider-key" hidden>
+        <label>API key for this source<input id="provider-key" type="password" autocomplete="off" spellcheck="false" placeholder="paste your own key"></label>
+        <p id="provider-key-note" class="help"></p>
+      </div>
+      <p id="weather-request-estimate" class="help" aria-live="polite"></p>
+      <details id="provider-detail" class="provider-detail"><summary>What this source is, and what it costs you</summary><div id="provider-detail-body"></div></details>
+    </form>
+    <div class="climate-row" id="years-row">
+      <div class="climate-row-head"><span class="eyebrow">Weather years</span><span id="years-note" class="summary-meta">Select the calendar years to run. Every scenario runs against each selected year.</span></div>
+      <div id="year-chips" class="chip-row" role="group" aria-label="Weather years to run"></div>
+      <div class="climate-row-actions"><label>Retrieve <input id="retrieve-years-count" type="number" min="1" max="10" step="1" value="5" aria-label="Number of most recent complete years to retrieve"> most recent complete years <span class="unit">source above, cached locally</span></label><button id="retrieve-years" type="button">Retrieve years</button></div>
+    </div>
+    <div class="climate-row" id="sites-row">
+      <div class="climate-row-head"><span class="eyebrow">Compare sites</span><span class="summary-meta">Same facility, crop and years at other ZIP centroids. Extra sites are costed at manual scenario prices.</span></div>
+      <div id="site-chips" class="chip-row" role="list" aria-label="Additional comparison sites"></div>
+      <div class="climate-row-actions"><label>Add a site by ZIP<span class="inline-input"><input id="site-zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" aria-label="ZIP code of an additional site"><button id="add-site" type="button">Add site</button></span></label><label>Site time zone <span class="unit">IANA, verify</span><input id="site-timezone" aria-describedby="site-timezone-note" placeholder="America/Phoenix"></label></div>
+      <p id="site-timezone-note" class="help">The public ZIP list has no time zone column, so the tool reads one from its own ZIP time zone table and asks you to confirm it. Sites near a state or county line are the ones worth checking, because that is where zone boundaries run.</p>
+    </div>
+    <div id="weather-detail" class="source-line">The bundled example is real historical source data. No synthetic weather is substituted when retrieval fails.</div>
+    <div id="weather-status" role="status" aria-live="polite" class="status-line"></div>
+  </section>
+  <details class="panel energy-panel" id="energy-panel"><summary><span>Local energy context</span><span id="energy-summary" class="summary-meta">Loading public catalog…</span></summary><div class="details-body">
+    <p class="help">Every scenario in a comparison uses the same ZIP, coordinates, time zone, weather period and customer type, including any you import. Only the electricity pricing mode and the manual prices stay per scenario. One ZIP can sit across more than one utility territory, so the providers listed are possibilities rather than a confirmed supplier. A state average price is not your tariff, and a regional generation mix is not the electricity your own supplier sells you.</p>
+    <div class="three-grid"><label>Working scenario electricity costing<select id="price-mode"><option value="manual">Manual scenario price</option><option value="state">Historical state/sector proxy</option></select></label><label>Shared customer sector<select id="sector"><option value="commercial">Commercial</option><option value="industrial">Industrial</option><option value="residential">Residential</option></select></label><label>Provider candidate <span class="unit">context only</span><select id="utility"><option value="">No mapping loaded</option></select></label></div>
+    <div id="catalog-coverage" class="source-line"></div><div id="energy-warnings" class="status-line"></div>
+    <div class="two-grid"><section><h3>Historical price context</h3><div id="price-history" class="table-wrap"></div></section><section><h3>Regional generation mix</h3><div id="grid-mix"></div></section></div>
+    <div id="energy-sources" class="source-line"></div>
+  </div></details>
+  <div id="app-message" class="notice" role="status" aria-live="polite" hidden></div>
+  <div class="workspace" id="workspace">
+    <aside class="configuration panel" aria-labelledby="scenario-title">
+      <div class="section-heading"><div><span class="step">02</span><h2 id="scenario-title">Build a scenario</h2></div><span id="scenario-count" class="badge">1 scenario</span></div>
+      <label class="scenario-picker">Working scenario<select id="scenario-select"></select></label>
+      <div class="button-row scenario-actions"><button id="duplicate-scenario" type="button">Duplicate</button><button id="remove-scenario" type="button" class="quiet">Remove</button><button id="save-scenario" type="button" class="quiet">Save</button></div>
+      <form id="scenario-form" novalidate>
+        <label>Scenario name<input id="scenario-name" name="name" maxlength="120" required></label>
+        <div class="two-grid"><label>Facility<select id="facility" name="facility"></select></label><label>Cultivation system<select id="system" name="system"></select></label></div>
+        <label>Crop program<select id="crop" name="crop"></select></label>
+        <p id="crop-source" class="help assumption"></p>
+        <label>Technology assumption<select id="technology" name="technology"></select></label>
+        <div id="equipment-toggles" class="toggle-row"><label><input id="pad-enabled" name="padEnabled" type="checkbox"> Evaporative pad</label><label><input id="integrated-hvac" name="integratedHVAC" type="checkbox"> Integrated reheat</label></div>
+        <div class="two-grid"><label>Control model<select id="control-mode" name="controlMode"><option value="staged">Staged deadband controller (default)</option><option value="ideal">Ideal per-minute modulation (upper bound)</option></select></label><label>Crop moisture model<select id="transpiration-model" name="transpirationModel"><option value="stanghellini">Stanghellini transpiration (LAI, light, VPD)</option><option value="schedule">Fixed L/m²/day schedule</option></select></label></div>
+        <p class="help">Picking a facility or a cultivation system loads a whole template of assumptions. Picking a technology replaces the equipment capacities and the installed-cost figures. You can edit every one of them below.</p>
+        <div id="core-fields" class="two-grid"></div>
+        <fieldset id="airflow-panel" class="component-panel" tabindex="-1" aria-describedby="airflow-description airflow-errors">
+          <legend><span data-term="ach">Outdoor air</span></legend>
+          <p id="airflow-description" class="help">Air that leaks in and air you bring in on purpose are two different things, and the tool keeps them apart. Fan specific power covers the supply and exhaust fans together. Air moving around inside the room, and how fast it passes over the canopy, are not modelled at all.</p>
+          <div id="airflow-fields" class="two-grid"></div>
+          <label>Controlled outdoor-air evidence basis<select id="outside-air-basis" name="outsideAirBasis"></select></label>
+          <p id="airflow-basis-readout" class="help"></p>
+          <p id="mushroom-airflow-note" class="component-callout" hidden>Mushroom outdoor air requires project inputs for species, growth stage, substrate loading, CO2 target and equipment. No universal minimum or maximum is assumed.</p>
+          <div id="airflow-conversions" class="flow-readouts" aria-live="polite"></div>
+          <div id="airflow-errors" class="component-callout component-errors" aria-live="polite" hidden></div>
+          <details class="airflow-literature"><summary>Literature context, not design limits</summary><div id="airflow-literature"></div></details>
+        </fieldset>
+        <fieldset id="recovery-panel" class="component-panel" aria-describedby="recovery-description recovery-errors">
+          <legend><span data-term="heatRecovery">Heat recovery</span></legend>
+          <p id="recovery-description" class="help">The model always balances supply against exhaust, and it bypasses recovery in hours when raw outside air is already doing the job. Recovery treats only the outdoor air you control, never leakage. Enter performance from your own project or from the manufacturer, because no generic ratings ship with this tool.</p>
+          <label>Recovery type<select id="recovery-type" name="heatRecovery.type"><option value="none">None</option><option value="hrv">HRV, sensible only</option><option value="erv">ERV, sensible and latent</option></select></label>
+          <div id="recovery-active" hidden>
+            <div id="recovery-capacity-fields" class="two-grid"></div>
+            <p class="help">Enter effectiveness as a fraction at 75 percent and at 100 percent of rated flow, given separately for heating and for cooling.</p>
+            <div id="recovery-sensible-fields" class="two-grid"></div>
+            <p id="recovery-latent-note" class="help">HRV latent effectiveness is fixed at zero.</p>
+            <div id="recovery-latent-fields" class="two-grid" hidden></div>
+            <label>Frost strategy<select id="recovery-frost" name="heatRecovery.frostControl"><option value="none">None, declare operating minimum</option><option value="exhaustOnly">Exhaust-only defrost</option><option value="preheat">Preheat using available heating capacity</option></select></label>
+            <div id="recovery-frost-fields" class="two-grid"></div>
+          </div>
+          <div id="recovery-errors" class="component-callout component-errors" aria-live="polite" hidden></div>
+        </fieldset>
+        <fieldset id="doas-panel" class="component-panel" tabindex="-1" aria-describedby="doas-description doas-errors">
+          <legend><span data-term="doasM3s">Dry-neutral DOAS</span></legend>
+          <p id="doas-description" class="component-callout">Project or manufacturer inputs are required. Maximum treatment capacity is a subset of controlled outdoor air, not added airflow. Supply temperature and dew point, cooling COP and reheat recovery determine treatment energy.</p>
+          <div id="doas-fields" class="two-grid"></div>
+          <div id="doas-errors" class="component-callout component-errors" aria-live="polite" hidden></div>
+        </fieldset>
+        <div id="advanced-fields" class="advanced-fields"></div>
+      </form>
+      <div id="add-upgrade-row" class="add-upgrade"><label>Add a comparison<select id="upgrade-select"></select></label><button id="add-upgrade" type="button">+ Add strategy</button></div>
+      <p class="help">The first scenario is what everything else gets measured against. A new strategy copies its non-equipment assumptions, so only the equipment differs. The installed costs here are illustrative figures, not quotes.</p>
+      <details id="sensitivity-controls" class="sensitivity-controls"><summary>Sensitivity comparisons</summary><p class="help">Change one assumption at a time. The spread you get back shows how far that single input moves the answer. It is not a statistical confidence interval.</p><label>Assumption to vary<select id="sensitivity-select"><option value="pad">Pad effectiveness: 70 / 80 / 85 / 90%</option><option value="crop">Crop evaporation: −25 / +25%</option><option value="solar">Solar transmission: −20 / +20%</option><option value="envelope">Envelope U-value: −20 / +20%</option><option value="price">Manual electricity price: −25 / +25%</option><option value="temperature">Temperature tolerance: ±1 / ±2 / ±3 °C</option><option value="vpd">VPD band: −0.2 / +0.2 kPa on both bounds</option><option value="dewPoint">Dew-point ceiling: −2 / +2 °C</option><option value="photoperiod">Photoperiod start: 0 / 6 / 12 / 18 h</option></select></label><button id="add-sensitivity" type="button">Add sensitivity scenarios</button></details>
+      <div id="file-actions" class="button-row file-actions"><button id="export-scenario" type="button" class="quiet">Export scenario</button><button id="import-button" type="button" class="quiet" aria-describedby="import-note">Import JSON / CSV</button><input id="import-file" type="file" accept=".json,.csv,application/json,text/csv" hidden></div>
+      <div id="import-progress" class="run-progress" hidden><progress id="import-progress-bar" max="1" value="0"></progress><span id="import-progress-label" role="status">Preparing import…</span></div>
+      <p id="import-note" class="help">Files are read in a background worker, so the page stays responsive while a large one loads. There is no fixed size limit. The real ceiling is the memory this browser tab can get, and a file past it fails outright instead of loading half of itself.</p>
+      <p id="save-status" class="source-line" role="status">Saved only in this browser. Export to keep a portable copy.</p>
+    </aside>
+    <section class="results-column" aria-labelledby="results-title">
+      <div id="runbar" class="runbar"><div><span class="eyebrow">03 · COMPARE THE TRADE-OFFS</span><h2 id="results-title">Find your control window</h2></div><div class="button-row"><button id="cancel-run" type="button" hidden>Cancel</button><button id="run-all" type="button" class="primary" disabled>Run all scenarios <span aria-hidden="true">↗</span></button></div></div>
+      <section id="run-review" class="component-panel run-review" aria-labelledby="run-review-title">
+        <h3 id="run-review-title">Review outdoor-air assumptions</h3>
+        <p id="run-review-summary" class="help" role="status" aria-live="polite"></p>
+        <p id="run-review-help" class="help">Confirm each scenario’s minimum, maximum and combined supply / exhaust fan specific power below. Changing these values or their evidence basis clears that scenario’s review.</p>
+        <div id="run-review-list"></div>
+      </section>
+      <div id="configuration-status" class="component-panel" role="status" aria-live="polite" hidden></div>
+      <div id="run-progress" class="run-progress" hidden><progress id="progress" max="1" value="0"></progress><span id="progress-label" role="status">Preparing analysis…</span></div>
+      <div id="evidence-note" class="evidence-note"><span class="evidence-dot" aria-hidden="true"></span><p><strong data-term="screening">Assumption-based statistical screening.</strong> Coarse component models, not a calibrated greenhouse digital twin or a guarantee of indoor conditions.</p></div>
+      <div id="stale-notice" class="notice warning" hidden>Inputs have changed. These results belong to the previous run. Run all scenarios to update.</div>
+      <div id="empty-results" class="empty-state panel"><div class="window-symbol" aria-hidden="true"><span></span><span></span><span></span><span></span></div><h3>A clear comparison starts<br>with a real weather record.</h3><p>Review the facility and crop assumptions, confirm outdoor air under Run all scenarios, then run the baseline. Add a strategy to see its change in target hours and period operating cost.</p><p class="help">Nothing is calculated until you run a scenario.</p></div>
+      <div id="results" hidden>
+        <div class="results-controls"><label>Inspect result<select id="result-select"></select></label><label id="primary-year-label" hidden>Primary year<select id="primary-year"></select></label><div id="tier-tabs" class="segmented" role="group" aria-label="Analysis evidence tier"><button id="equipment-tab" type="button" aria-pressed="true">Equipment estimate</button><button id="weather-tab" type="button" aria-pressed="false">Weather only</button></div></div>
+        <p id="view-explanation" class="help"></p>
+        <div id="headline-metrics" class="metrics-grid"></div>
+        <details id="warning-disclosure" class="notice warning"><summary>Model assumptions and source coverage</summary><div id="result-warnings" hidden></div></details>
+        <section class="panel chart-panel"><div class="chart-heading"><div><span class="eyebrow">SEASONAL PATTERN</span><h3>Operating modes by month</h3></div><span class="chart-unit">elapsed hours</span></div><div id="monthly-chart" class="chart"></div><div id="mode-legend" class="legend"></div><details><summary>Mode hours, table view</summary><div id="mode-table" class="table-wrap"></div></details></section>
+        <section class="panel chart-panel"><div class="chart-heading"><div><span class="eyebrow" data-term="equivalentFullLoadHours">COMPONENT USE</span><h3 id="runtime-title">Equipment runtime</h3></div></div><p id="runtime-help" class="help"></p><div id="runtime-table" class="table-wrap"></div></section>
+        <section class="panel chart-panel"><div class="chart-heading"><div><span class="eyebrow" data-term="freeCooling">OUTSIDE AIR AS DEHUMIDIFIER</span><h3>When ventilation dries the zone</h3></div></div><p id="drying-help" class="help"></p><div id="drying-table" class="table-wrap"></div></section>
+        <section class="panel chart-panel" id="loads-panel"><div class="chart-heading"><div><span class="eyebrow" data-term="sensibleLatent">SENSIBLE VS LATENT</span><h3>Where the load comes from</h3></div><span class="chart-unit">kWh per month · latent as L·kg below axis</span></div><p class="help">Monthly heat gains from the sun, the lights, the building skin, leakage, outdoor air, the fans and the crop, set against the water the crop evaporates, counted as the heat that water carries. The sensible heat ratio below tells you whether ordinary cooling with reheat suits this load, or whether the moisture is better removed on its own. These are model balance terms, not measurements.</p><div id="loads-chart" class="chart"></div><div id="loads-legend" class="legend"></div><details><summary>Monthly decomposition, table view</summary><div id="loads-table" class="table-wrap"></div></details></section>
+        <section class="panel chart-panel" id="co2-panel"><div class="chart-heading"><div><span class="eyebrow" data-term="co2Window">CO₂ ENRICHMENT WINDOW</span><h3>When the zone can stay closed</h3></div></div><p id="co2-help" class="help"></p><div id="co2-table" class="table-wrap"></div></section>
+        <section class="panel chart-panel"><div class="chart-heading"><div><span class="eyebrow" data-term="evidenceTier">CHRONOLOGICAL RECORD</span><h3 id="timeline-title">Where the gaps occur</h3></div><label>View month <span class="unit">UTC</span><select id="timeline-month"></select></label></div><p id="timeline-help" class="help">Local day across, hour of the day down. Every cell carries a shape as well as a colour, so it reads without relying on colour. Select a cell to inspect that hour. The UTC label keeps the two repeated hours apart on the night the clocks go back.</p><div id="timeline-chart" class="chart timeline"></div><details><summary>Day by hour, table view</summary><div id="timeline-table" class="table-wrap timeline-table"></div></details></section>
+        <div class="two-grid result-charts"><section class="panel chart-panel"><div class="chart-heading"><div><span class="eyebrow" data-term="wetBulb">WEATHER-SIDE STATES</span><h3>Temperature &amp; moisture</h3></div></div><p class="help">Air temperature plotted against dew point. This is a simple two-axis view, not a full psychrometric chart. It shows outdoor conditions and the air leaving the evaporative pad.</p><div id="scatter-chart" class="chart"></div><div class="legend"><span><i class="swatch muted"></i>Outdoor</span><span><i class="swatch green"></i>Pad leaving air</span></div></section><section class="panel chart-panel" id="light-panel"><div class="chart-heading"><div><span class="eyebrow" data-term="dliTarget">CROP LIGHT</span><h3>Daily light integral</h3></div></div><p class="help">Daylight plus whatever the fixtures add. The dashed line is the daily light target you set. A partial day proves nothing about a whole one.</p><div id="dli-chart" class="chart"></div><div class="legend"><span><i class="swatch amber"></i>Natural</span><span><i class="swatch green"></i>Supplemental</span></div></section></div>
+        <section id="inspector-panel" class="panel inspector"><div class="chart-heading"><div><span class="eyebrow" data-term="warmupHour">FOLLOW THE ASSUMPTIONS</span><h3>Hourly inspector</h3></div><span id="hour-position" class="chart-unit"></span></div><div class="hour-controls"><button id="hour-prev" type="button" aria-label="Previous hour">←</button><input id="hour-slider" type="range" min="0" max="0" value="0" aria-label="Hour in weather record" aria-describedby="hour-announcement"><button id="hour-next" type="button" aria-label="Next hour">→</button></div><p id="hour-announcement" class="status-line" role="status" aria-live="polite"></p><div id="hour-detail"></div></section>
+        <section class="panel comparison"><div class="chart-heading"><div><span class="eyebrow" data-term="dominance">INVESTMENT SCREEN</span><h3>More control, at what cost?</h3></div></div><p class="help">Every strategy is scored against the same historical record. Capital cost and running cost are kept apart and never added together. Added target hours are counted against the first scenario. They are not crop revenue and not an annual return.</p><div id="comparison-table" class="table-wrap"></div></section>
+        <section class="panel chart-panel" id="years-panel" hidden><div class="chart-heading"><div><span class="eyebrow" data-term="percentagePoints">CLIMATE RISK ACROSS YEARS</span><h3>Median year, worst year, spread</h3></div><span class="chart-unit">joint attainment by year · median line</span></div><p class="help">The same scenarios run against one weather year each. You get the middle year, the worst, the best, the gap between worst and best, and a trend line once five or more years are selected. Ten years of modelled weather tells you how much the answer moves between years. It is not a forecast.</p><div id="years-chart" class="chart"></div><div id="years-table" class="table-wrap"></div><p id="years-ranking" class="source-line"></p></section>
+        <section class="panel chart-panel" id="sites-panel" hidden><div class="chart-heading"><div><span class="eyebrow">ACROSS SITES</span><h3>Which climate gives the most for free?</h3></div></div><p class="help">For each site: the hours when outside air alone could have done the cooling, the hours when an evaporative pad would genuinely work, which limit binds hardest, the cheapest strategy still worth considering, and how bad the worst year gets. Extra sites are priced at your manual scenario prices, not at their own local rates.</p><div id="sites-table" class="table-wrap"></div></section>
+        <section id="export-panel" class="panel export-panel"><div><h3>Keep the evidence with the result.</h3><p class="help">Your inputs, a record of where every source came from, and the hour-by-hour output. The design-basis brief pulls out the peak hours, the air and water requirements and the verdict, written for the engineer who will do the real design.</p></div><div class="button-row"><button id="export-json" type="button">Run JSON</button><button id="export-csv" type="button">Hourly CSV</button><button id="export-report" type="button">Printable report</button><button id="export-design-basis" type="button">Design-basis brief</button></div></section>
+        <p id="run-manifest" class="source-line"></p>
+      </div>
+    </section>
+  </div>
+  <section id="sources" class="panel sources"><div class="section-heading"><div><span class="step">↗</span><h2>Know what this screen can tell you</h2></div><span class="badge">TRANSPARENT BY DESIGN</span></div><div class="three-grid"><div><h3>Weather is evidence.</h3><p>NASA POWER is a gridded reconstruction. Station mode pairs observed meteorology with separately sourced solar. Missing intervals remain visible, not replaced with favorable conditions.</p><a href="docs/RESEARCH.md">Research &amp; source register ↗</a></div><div><h3>Equipment is an assumption.</h3><p>Constant component capacities, efficiencies and simplified controls compare strategies. Crop evaporation, uniform air, glazing and heat recovery need site-specific review. These are not sizing or yield guarantees.</p><a href="docs/EVALUATION.md">Evidence tiers &amp; evaluation gates ↗</a></div><div><h3>Technology, not brand rankings.</h3><p>Desiccant and hybrid strategies are generic, editable screens. <a href="https://www.bluefrontierac.com/" target="_blank" rel="noopener noreferrer">Blue Frontier</a> and <a href="https://agronomiciq.com/grow-room-hvac/" target="_blank" rel="noopener noreferrer">AGronomic IQ</a> are technology references only. No validated product maps or manufacturer results are implied.</p><a href="docs/ENERGY-DATA.md">Energy data provenance ↗</a></div></div></section>
+</div>
+<div id="learn-view" role="tabpanel" aria-labelledby="learn-tab" tabindex="-1" hidden>
+  <section class="intro learn-intro" aria-labelledby="learn-title">
+    <div><div class="eyebrow">Grownetics · how to read this screen</div><h1 id="learn-title">Learn the<br>model<span class="title-dot">.</span></h1><p class="subtitle">Ten sections, in order. Each one states the concept, the arithmetic behind it, a number measured in this repository, and the caveat that travels with it.</p></div>
+    <p class="intro-note">Concept, then relationship.<br>Then a measured number.<br><strong>Then what it cannot prove.</strong></p>
+  </section>
+  <section class="panel learn-shell" aria-labelledby="learn-curriculum-title">
+    <div class="section-heading"><div><span class="step">§</span><h2 id="learn-curriculum-title">The curriculum</h2></div><span class="badge">EVERY FIGURE CARRIES ITS SOURCE</span></div>
+    <p class="help">Each section has a control that jumps to the Analyze view and highlights the panel where the idea lives. Sections marked "after a run" point at panels that do not exist until you have run a scenario, and each one tells you what to run first. Nothing on this page is computed here: the curriculum quotes figures already published in this repository, and the regional section reads <code>docs/regional-study.json</code> at load.</p>
+    <div id="learn-modules" class="learn-modules"></div>
+    <p class="source-line">Evidence tier: assumption-based component screening. Ten observed weather years are ten actual years, not a sample from a stationary distribution: no spread on this page is a forecast, a confidence interval or a design year.</p>
+  </section>
+</div>
+</main>
+<footer><span>Grownetics <span class="footer-divider">/</span> CEA Psychrometric Site Evaluator</span><span>Static-first. Open source. Your scenarios stay in your browser.</span></footer>
+<noscript><p class="notice">JavaScript is required for local calculation and charts. Serve this folder with a static HTTP server, then enable JavaScript.</p></noscript>
+</body>
+</html>

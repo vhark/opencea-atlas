@@ -1,0 +1,35 @@
+OpenCEA Atlas Viewer - Data Provenance and Licence Separation Notice
+====================================================================
+
+The viewer code in this repository is licensed under the MIT License (see LICENSE).
+The map datasets displayed by this viewer are distributed by layer and fetched as separate static files and joined strictly
+client-side in the browser at render time. Public-domain and ODbL-1.0 files are
+never merged into a single distributed data table.
+
+Dataset licences (by layer):
+
+1. US Greenhouse Cooling Siting Map (psychrometric-calc / us-cooling-siting-map)
+   - NOAA NCEI GHCNh hourly airport observations: US Public Domain (17 U.S.C. 105)
+   - NASA POWER MERRA-2 hourly gridded reanalysis: US Public Domain / CC BY 4.0
+   - US Census 2020 TIGER/Line county, state, and ZCTA5 boundaries: US Public Domain
+
+2. US Biogas Feedstock Map (us-biogas-feedstock-map)
+   - USDA NASS 2022 Census of Agriculture livestock inventories: US Public Domain
+   - US DOE 2023 Billion-Ton Report (BT23) wet-waste potential: US Public Domain
+   - US EPA AgSTAR Livestock Anaerobic Digester Database (July 2025): US Public Domain
+   - US EPA Excess Food Opportunities Map (EFOM v3.1): US Public Domain
+
+3. USDA 2022 Protected Production Area Baseline (via greenhouse-atlas interim)
+   - USDA NASS 2022 Census of Agriculture UNDER PROTECTION SQ FT: US Public Domain
+
+4. Greenhouse Atlas Smoke-Test Footprints, Operations, and Rollups (greenhouse-atlas)
+   - Derived from Overture Maps Foundation buildings (2026-11-18.0) and OpenStreetMap:
+     Open Database License (ODbL-1.0)
+     https://opendatacommons.org/licenses/odbl/1-0/
+   - Map data © OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+     Contains Overture Maps Foundation buildings incorporating OpenStreetMap and
+     Microsoft building footprint data. The green outlines on inspection images
+     show these candidate geometries.
+   - Underlying aerial imagery (60 cm RGB + CIR):
+     USDA Farm Service Agency NAIP via Microsoft Planetary Computer (US Public Domain)
+   - Direct ODbL source downloads are exposed alongside the map in the Data and Licence panel.

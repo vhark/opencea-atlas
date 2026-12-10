@@ -1,0 +1,47 @@
+atlas-theme-toggle {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+}
+atlas-theme-toggle button {
+  display: inline-flex;
+  align-items: stretch;
+  padding: 3px;
+  min-height: 38px;
+  border: 1px solid var(--ink-2);
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+atlas-theme-toggle button span {
+  display: grid;
+  place-items: center;
+  padding: 3px 9px;
+  border-radius: 15px;
+}
+atlas-theme-toggle [aria-checked="false"] span:first-child,
+atlas-theme-toggle [aria-checked="true"] span:last-child {
+  background: var(--ink);
+  color: var(--panel);
+}
+atlas-theme-toggle button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+:root[data-theme="light"] .wordmark img[src$="logo-white.png"]:only-of-type { filter: brightness(0); }
+
+@media (max-width: 1100px) {
+  :is(.topbar, .ocea-ribbon):has(> atlas-theme-toggle) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  :is(.topbar, .ocea-ribbon) > atlas-theme-toggle { grid-column: 2; grid-row: 1; }
+  :is(.topbar, .ocea-ribbon):has(> atlas-theme-toggle) > :is(nav, .header-actions, .ocea-ribbon-nav) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .topbar:has(> atlas-theme-toggle) .wordmark { min-width: 0; flex-wrap: wrap; }
+}

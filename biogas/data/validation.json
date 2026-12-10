@@ -1,0 +1,792 @@
+{
+  "generatedAtUtc": "2026-12-01T23:36:41+00:00",
+  "scope": "national",
+  "runtimeSeconds": 51.25,
+  "invariants": {
+    "bt23SingleRowPerFipsPassed": true,
+    "bt23ManureExcludedFromTotals": true,
+    "efomFoodExcludedFromTotals": true,
+    "census2020CountyCount50PlusDc": 3143,
+    "agstarActiveMatchRate": 1.0,
+    "pinalAzDairySuppressed": true,
+    "pinalAzDairyConfirmedFloor": 7064,
+    "pinalAzDairyUpperBound": 94498,
+    "pinalAzWetMweFloor": 0.8364
+  },
+  "bt23Stats": {
+    "bt23_Food_waste_county.csv": {
+      "uniqueFips": 3134,
+      "matchedCensus2020": 3134,
+      "unmatchedFips": 0
+    },
+    "bt23_Sludge_county.csv": {
+      "uniqueFips": 2900,
+      "matchedCensus2020": 2900,
+      "unmatchedFips": 0
+    },
+    "bt23_FOG_brown_grease_county.csv": {
+      "uniqueFips": 3135,
+      "matchedCensus2020": 3135,
+      "unmatchedFips": 0
+    },
+    "bt23_FOG_yellow_grease_county.csv": {
+      "uniqueFips": 3134,
+      "matchedCensus2020": 3134,
+      "unmatchedFips": 0
+    },
+    "bt23_FOG_animal_fats_county.csv": {
+      "uniqueFips": 237,
+      "matchedCensus2020": 237,
+      "unmatchedFips": 0
+    },
+    "bt23_Manure_animal_county.csv": {
+      "uniqueFips": 1235,
+      "matchedCensus2020": 1235,
+      "unmatchedFips": 0
+    }
+  },
+  "efomStats": {
+    "foodProcessorsTotalRows": 43738,
+    "foodProcessorsWithZip5": 43738,
+    "foodProcessorsMatchedCounty": 43697,
+    "adFacilitiesTotalRows": 1850,
+    "nonFarmAdMatchedCounty": 1383
+  },
+  "agstarMatching": {
+    "operationalAndConstruction": {
+      "total": 473,
+      "matched": 473,
+      "unmatched": 0,
+      "matchRate": 1.0,
+      "unmatchedRecords": []
+    },
+    "shutdown": {
+      "total": 98,
+      "matched": 97,
+      "unmatched": 1,
+      "matchRate": 0.989796,
+      "unmatchedRecords": [
+        {
+          "state": "IA",
+          "county": "",
+          "project": "Thaler Farm Digester"
+        }
+      ]
+    }
+  },
+  "scopeAgstarValidation": {
+    "countyCount": 3143,
+    "totalActiveDigesters": 473,
+    "totalOperationalDigesters": 400,
+    "wetManureTier3Plus": {
+      "counties": 401,
+      "countiesWithActiveAgstar": 122,
+      "presenceRate": 0.3042
+    },
+    "perStreamTier3PlusAllManure": {
+      "dairy": {
+        "tier3PlusCounties": 227,
+        "countiesWithActiveAgstar": 97,
+        "presenceRate": 0.4273,
+        "activeDigestersInTier3Plus": 334
+      },
+      "swine": {
+        "tier3PlusCounties": 193,
+        "countiesWithActiveAgstar": 22,
+        "presenceRate": 0.114,
+        "activeDigestersInTier3Plus": 40
+      },
+      "feedlot": {
+        "tier3PlusCounties": 76,
+        "countiesWithActiveAgstar": 7,
+        "presenceRate": 0.0921,
+        "activeDigestersInTier3Plus": 10
+      },
+      "poultry": {
+        "tier3PlusCounties": 141,
+        "countiesWithActiveAgstar": 14,
+        "presenceRate": 0.0993,
+        "activeDigestersInTier3Plus": 15
+      }
+    },
+    "operationalDigesterRecall": {
+      "inWetTier2PlusConfirmed": 367,
+      "inWetTier2PlusConfirmedRate": 0.9175,
+      "inWetTier2PlusIncludingSuppressionUpper": 378,
+      "inWetTier2PlusIncludingSuppressionUpperRate": 0.945,
+      "inAllManureTier2PlusConfirmed": 381,
+      "inAllManureTier2PlusConfirmedRate": 0.9525,
+      "inAllManureTier2PlusIncludingSuppressionUpper": 389,
+      "inAllManureTier2PlusIncludingSuppressionUpperRate": 0.9725,
+      "inWetTier1PlusConfirmed": 384,
+      "inWetTier1PlusConfirmedRate": 0.96
+    }
+  },
+  "nationalAgstarValidation": {
+    "countyCount": 3143,
+    "totalActiveDigesters": 473,
+    "totalOperationalDigesters": 400,
+    "wetManureTier3Plus": {
+      "counties": 401,
+      "countiesWithActiveAgstar": 122,
+      "presenceRate": 0.3042
+    },
+    "perStreamTier3PlusAllManure": {
+      "dairy": {
+        "tier3PlusCounties": 227,
+        "countiesWithActiveAgstar": 97,
+        "presenceRate": 0.4273,
+        "activeDigestersInTier3Plus": 334
+      },
+      "swine": {
+        "tier3PlusCounties": 193,
+        "countiesWithActiveAgstar": 22,
+        "presenceRate": 0.114,
+        "activeDigestersInTier3Plus": 40
+      },
+      "feedlot": {
+        "tier3PlusCounties": 76,
+        "countiesWithActiveAgstar": 7,
+        "presenceRate": 0.0921,
+        "activeDigestersInTier3Plus": 10
+      },
+      "poultry": {
+        "tier3PlusCounties": 141,
+        "countiesWithActiveAgstar": 14,
+        "presenceRate": 0.0993,
+        "activeDigestersInTier3Plus": 15
+      }
+    },
+    "operationalDigesterRecall": {
+      "inWetTier2PlusConfirmed": 367,
+      "inWetTier2PlusConfirmedRate": 0.9175,
+      "inWetTier2PlusIncludingSuppressionUpper": 378,
+      "inWetTier2PlusIncludingSuppressionUpperRate": 0.945,
+      "inAllManureTier2PlusConfirmed": 381,
+      "inAllManureTier2PlusConfirmedRate": 0.9525,
+      "inAllManureTier2PlusIncludingSuppressionUpper": 389,
+      "inAllManureTier2PlusIncludingSuppressionUpperRate": 0.9725,
+      "inWetTier1PlusConfirmed": 384,
+      "inWetTier1PlusConfirmedRate": 0.96
+    }
+  },
+  "benchmarks": {
+    "06107": {
+      "label": "Tulare, CA (dairy hub)",
+      "name": "Tulare County",
+      "state": "CA",
+      "tier": "tier_4_hub",
+      "tierLow": "tier_4_hub",
+      "tierHigh": "tier_4_hub",
+      "dairyConfirmed": 480992,
+      "dairyMax": 480992,
+      "hogsConfirmed": 2581,
+      "wetMwe": 56.8484,
+      "wetMaxMwe": 57.2589,
+      "allManureMwe": 56.8582,
+      "organicMwe": 1.4699,
+      "combinedMwe": 58.3281,
+      "netRemainingWetMwe": 19.3591,
+      "uniform15miMwe": 8.2357,
+      "neighbor15miMwe": 8.2357,
+      "densityKwe100Km2": 455.01,
+      "landKm2": 12493.84,
+      "suppressed": [
+        "hogs",
+        "feedlot",
+        "broilers",
+        "turkeys"
+      ],
+      "suppressionOps": {
+        "hogs": 24,
+        "feedlot": 2,
+        "broilers": 22,
+        "turkeys": 2
+      },
+      "agstarActive": 57,
+      "bt23FoodTons": 15186.0,
+      "bt23ManureTonsRefOnly": 541441.0,
+      "efomCountOverlayOnly": 42,
+      "efomTonsMidOverlayOnly": 215734.1
+    },
+    "06047": {
+      "label": "Merced, CA (dairy hub)",
+      "name": "Merced County",
+      "state": "CA",
+      "tier": "tier_4_hub",
+      "tierLow": "tier_4_hub",
+      "tierHigh": "tier_4_hub",
+      "dairyConfirmed": 288973,
+      "dairyMax": 288973,
+      "hogsConfirmed": 14,
+      "wetMwe": 34.1391,
+      "wetMaxMwe": 34.1391,
+      "allManureMwe": 35.6243,
+      "organicMwe": 1.6916,
+      "combinedMwe": 37.3159,
+      "netRemainingWetMwe": 25.8493,
+      "uniform15miMwe": 12.3106,
+      "neighbor15miMwe": 12.3106,
+      "densityKwe100Km2": 680.14,
+      "landKm2": 5019.41,
+      "suppressed": [
+        "broilers",
+        "turkeys"
+      ],
+      "suppressionOps": {
+        "broilers": 5,
+        "turkeys": 2
+      },
+      "agstarActive": 24,
+      "bt23FoodTons": 9103.0,
+      "bt23ManureTonsRefOnly": 294626.0,
+      "efomCountOverlayOnly": 31,
+      "efomTonsMidOverlayOnly": 190815.0
+    },
+    "06031": {
+      "label": "Kings, CA (dairy hub)",
+      "name": "Kings County",
+      "state": "CA",
+      "tier": "tier_4_hub",
+      "tierLow": "tier_4_hub",
+      "tierHigh": "tier_4_hub",
+      "dairyConfirmed": 150643,
+      "dairyMax": 150643,
+      "hogsConfirmed": 76,
+      "wetMwe": 17.7975,
+      "wetMaxMwe": 17.7975,
+      "allManureMwe": 17.8602,
+      "organicMwe": 0.7272,
+      "combinedMwe": 18.5874,
+      "netRemainingWetMwe": 0.9706,
+      "uniform15miMwe": 8.9417,
+      "neighbor15miMwe": 8.9417,
+      "densityKwe100Km2": 494.02,
+      "landKm2": 3602.6,
+      "suppressed": [
+        "feedlot"
+      ],
+      "suppressionOps": {
+        "feedlot": 2
+      },
+      "agstarActive": 18,
+      "bt23FoodTons": 4668.0,
+      "bt23ManureTonsRefOnly": 166019.0,
+      "efomCountOverlayOnly": 15,
+      "efomTonsMidOverlayOnly": 860.4
+    },
+    "06099": {
+      "label": "Stanislaus, CA (dairy hub)",
+      "name": "Stanislaus County",
+      "state": "CA",
+      "tier": "tier_4_hub",
+      "tierLow": "tier_4_hub",
+      "tierHigh": "tier_4_hub",
+      "dairyConfirmed": 153912,
+      "dairyMax": 153912,
+      "hogsConfirmed": 6428,
+      "wetMwe": 18.244,
+      "wetMaxMwe": 18.244,
+      "allManureMwe": 19.7169,
+      "organicMwe": 2.5496,
+      "combinedMwe": 22.2666,
+      "netRemainingWetMwe": 13.2936,
+      "uniform15miMwe": 8.5225,
+      "neighbor15miMwe": 8.5225,
+      "densityKwe100Km2": 470.85,
+      "landKm2": 3874.67,
+      "suppressed": [
+        "turkeys"
+      ],
+      "suppressionOps": {
+        "turkeys": 11
+      },
+      "agstarActive": 10,
+      "bt23FoodTons": 19828.0,
+      "bt23ManureTonsRefOnly": 203772.0,
+      "efomCountOverlayOnly": 60,
+      "efomTonsMidOverlayOnly": 135617.6
+    },
+    "06019": {
+      "label": "Fresno, CA (dairy + poultry hub)",
+      "name": "Fresno County",
+      "state": "CA",
+      "tier": "tier_4_hub",
+      "tierLow": "tier_3_commercial",
+      "tierHigh": "tier_4_hub",
+      "dairyConfirmed": 111876,
+      "dairyMax": 111876,
+      "hogsConfirmed": 5923,
+      "wetMwe": 13.2732,
+      "wetMaxMwe": 13.2732,
+      "allManureMwe": 16.0298,
+      "organicMwe": 5.3105,
+      "combinedMwe": 21.3403,
+      "netRemainingWetMwe": 7.4371,
+      "uniform15miMwe": 1.5568,
+      "neighbor15miMwe": 1.5568,
+      "densityKwe100Km2": 86.01,
+      "landKm2": 15432.14,
+      "suppressed": [
+        "feedlot",
+        "turkeys"
+      ],
+      "suppressionOps": {
+        "feedlot": 7,
+        "turkeys": 21
+      },
+      "agstarActive": 7,
+      "bt23FoodTons": 34129.0,
+      "bt23ManureTonsRefOnly": 122980.0,
+      "efomCountOverlayOnly": 129,
+      "efomTonsMidOverlayOnly": 59805.5
+    },
+    "06071": {
+      "label": "San Bernardino, CA (large-county spread check)",
+      "name": "San Bernardino County",
+      "state": "CA",
+      "tier": "tier_4_hub",
+      "tierLow": "tier_1_small_marginal",
+      "tierHigh": "tier_4_hub",
+      "dairyConfirmed": 53074,
+      "dairyMax": 53074,
+      "hogsConfirmed": 587,
+      "wetMwe": 6.2757,
+      "wetMaxMwe": 6.2757,
+      "allManureMwe": 6.6851,
+      "organicMwe": 6.9592,
+      "combinedMwe": 13.6443,
+      "netRemainingWetMwe": 6.2757,
+      "uniform15miMwe": 0.2185,
+      "neighbor15miMwe": 0.2185,
+      "densityKwe100Km2": 12.07,
+      "landKm2": 51975.91,
+      "suppressed": [
+        "feedlot"
+      ],
+      "suppressionOps": {
+        "feedlot": 2
+      },
+      "agstarActive": 0,
+      "bt23FoodTons": 76199.0,
+      "bt23ManureTonsRefOnly": 64927.0,
+      "efomCountOverlayOnly": 225,
+      "efomTonsMidOverlayOnly": 19941.5
+    },
+    "06037": {
+      "label": "Los Angeles, CA (urban food waste + EFOM check)",
+      "name": "Los Angeles County",
+      "state": "CA",
+      "tier": "tier_1_small_marginal",
+      "tierLow": "tier_0_insufficient",
+      "tierHigh": "tier_3_commercial",
+      "dairyConfirmed": 501,
+      "dairyMax": 15086,
+      "hogsConfirmed": 169,
+      "wetMwe": 0.0608,
+      "wetMaxMwe": 1.7838,
+      "allManureMwe": 0.0622,
+      "organicMwe": 33.0175,
+      "combinedMwe": 33.0798,
+      "netRemainingWetMwe": 0.0608,
+      "uniform15miMwe": 0.0105,
+      "neighbor15miMwe": 0.0105,
+      "densityKwe100Km2": 0.58,
+      "landKm2": 10513.49,
+      "suppressed": [
+        "dairy",
+        "beef_cows"
+      ],
+      "suppressionOps": {
+        "dairy": 2,
+        "beef_cows": 34
+      },
+      "agstarActive": 0,
+      "bt23FoodTons": 370950.0,
+      "bt23ManureTonsRefOnly": 0.0,
+      "efomCountOverlayOnly": 1463,
+      "efomTonsMidOverlayOnly": 310142.2
+    },
+    "06003": {
+      "label": "Alpine, CA (mountain zero-livestock check)",
+      "name": "Alpine County",
+      "state": "CA",
+      "tier": "tier_0_insufficient",
+      "tierLow": "tier_0_insufficient",
+      "tierHigh": "tier_0_insufficient",
+      "dairyConfirmed": 0,
+      "dairyMax": 0,
+      "hogsConfirmed": 0,
+      "wetMwe": 0.0,
+      "wetMaxMwe": 0.0,
+      "allManureMwe": 0.0,
+      "organicMwe": 0.0011,
+      "combinedMwe": 0.0011,
+      "netRemainingWetMwe": 0.0,
+      "uniform15miMwe": 0.0,
+      "neighbor15miMwe": 0.0,
+      "densityKwe100Km2": 0.0,
+      "landKm2": 1912.29,
+      "suppressed": [
+        "beef_cows"
+      ],
+      "suppressionOps": {
+        "beef_cows": 2
+      },
+      "agstarActive": 0,
+      "bt23FoodTons": 33.0,
+      "bt23ManureTonsRefOnly": 0.0,
+      "efomCountOverlayOnly": 1,
+      "efomTonsMidOverlayOnly": 48.1
+    },
+    "04021": {
+      "label": "Pinal, AZ ((D) dairy suppression floor recovery check)",
+      "name": "Pinal County",
+      "state": "AZ",
+      "tier": "tier_2_farm_scale",
+      "tierLow": "tier_1_small_marginal",
+      "tierHigh": "tier_4_hub",
+      "dairyConfirmed": 7064,
+      "dairyMax": 94498,
+      "hogsConfirmed": 193,
+      "wetMwe": 0.8364,
+      "wetMaxMwe": 11.1657,
+      "allManureMwe": 0.9264,
+      "organicMwe": 0.8391,
+      "combinedMwe": 1.7655,
+      "netRemainingWetMwe": 0.0,
+      "uniform15miMwe": 0.1089,
+      "neighbor15miMwe": 0.1089,
+      "densityKwe100Km2": 6.02,
+      "landKm2": 13898.0,
+      "suppressed": [
+        "dairy",
+        "feedlot",
+        "beef_cows"
+      ],
+      "suppressionOps": {
+        "dairy": 21,
+        "feedlot": 4,
+        "beef_cows": 130
+      },
+      "agstarActive": 3,
+      "bt23FoodTons": 10725.0,
+      "bt23ManureTonsRefOnly": 154553.0,
+      "efomCountOverlayOnly": 21,
+      "efomTonsMidOverlayOnly": 527.7
+    }
+  },
+  "californiaSuppressedWetCounties": [
+    {
+      "fips": "06011",
+      "name": "Colusa",
+      "suppressed": [
+        "dairy",
+        "feedlot",
+        "beef_cows"
+      ],
+      "dairyMin": 200,
+      "dairyMax": 499,
+      "hogsMin": 474,
+      "hogsMax": 474,
+      "wetMwe": 0.0281,
+      "wetMaxMwe": 0.0635
+    },
+    {
+      "fips": "06013",
+      "name": "Contra Costa",
+      "suppressed": [
+        "dairy",
+        "feedlot",
+        "beef_cows"
+      ],
+      "dairyMin": 1,
+      "dairyMax": 9,
+      "hogsMin": 21,
+      "hogsMax": 21,
+      "wetMwe": 0.0003,
+      "wetMaxMwe": 0.0013
+    },
+    {
+      "fips": "06015",
+      "name": "Del Norte",
+      "suppressed": [
+        "dairy",
+        "hogs",
+        "beef_cows"
+      ],
+      "dairyMin": 800,
+      "dairyMax": 15385,
+      "hogsMin": 102,
+      "hogsMax": 247,
+      "wetMwe": 0.0955,
+      "wetMaxMwe": 1.8199
+    },
+    {
+      "fips": "06027",
+      "name": "Inyo",
+      "suppressed": [
+        "hogs",
+        "layers",
+        "broilers",
+        "turkeys"
+      ],
+      "dairyMin": 0,
+      "dairyMax": 0,
+      "hogsMin": 2,
+      "hogsMax": 48,
+      "wetMwe": 0.0,
+      "wetMaxMwe": 0.0005
+    },
+    {
+      "fips": "06033",
+      "name": "Lake",
+      "suppressed": [
+        "hogs"
+      ],
+      "dairyMin": 4,
+      "dairyMax": 4,
+      "hogsMin": 575,
+      "hogsMax": 1074,
+      "wetMwe": 0.0059,
+      "wetMaxMwe": 0.0107
+    },
+    {
+      "fips": "06037",
+      "name": "Los Angeles",
+      "suppressed": [
+        "dairy",
+        "beef_cows"
+      ],
+      "dairyMin": 501,
+      "dairyMax": 15086,
+      "hogsMin": 169,
+      "hogsMax": 169,
+      "wetMwe": 0.0608,
+      "wetMaxMwe": 1.7838
+    },
+    {
+      "fips": "06051",
+      "name": "Mono",
+      "suppressed": [
+        "hogs",
+        "broilers",
+        "turkeys",
+        "beef_cows"
+      ],
+      "dairyMin": 0,
+      "dairyMax": 0,
+      "hogsMin": 1,
+      "hogsMax": 24,
+      "wetMwe": 0.0,
+      "wetMaxMwe": 0.0002
+    },
+    {
+      "fips": "06053",
+      "name": "Monterey",
+      "suppressed": [
+        "dairy",
+        "feedlot",
+        "beef_cows"
+      ],
+      "dairyMin": 522,
+      "dairyMax": 15107,
+      "hogsMin": 210,
+      "hogsMax": 210,
+      "wetMwe": 0.0637,
+      "wetMaxMwe": 1.7867
+    },
+    {
+      "fips": "06055",
+      "name": "Napa",
+      "suppressed": [
+        "dairy",
+        "broilers",
+        "beef_cows"
+      ],
+      "dairyMin": 22,
+      "dairyMax": 67,
+      "hogsMin": 13,
+      "hogsMax": 13,
+      "wetMwe": 0.0027,
+      "wetMaxMwe": 0.008
+    },
+    {
+      "fips": "06069",
+      "name": "San Benito",
+      "suppressed": [
+        "hogs",
+        "turkeys"
+      ],
+      "dairyMin": 0,
+      "dairyMax": 0,
+      "hogsMin": 1,
+      "hogsMax": 24,
+      "wetMwe": 0.0,
+      "wetMaxMwe": 0.0002
+    },
+    {
+      "fips": "06073",
+      "name": "San Diego",
+      "suppressed": [
+        "hogs"
+      ],
+      "dairyMin": 5505,
+      "dairyMax": 5505,
+      "hogsMin": 2625,
+      "hogsMax": 45846,
+      "wetMwe": 0.6753,
+      "wetMaxMwe": 1.0858
+    },
+    {
+      "fips": "06079",
+      "name": "San Luis Obispo",
+      "suppressed": [
+        "dairy",
+        "beef_cows"
+      ],
+      "dairyMin": 222,
+      "dairyMax": 521,
+      "hogsMin": 548,
+      "hogsMax": 548,
+      "wetMwe": 0.0314,
+      "wetMaxMwe": 0.0668
+    },
+    {
+      "fips": "06081",
+      "name": "San Mateo",
+      "suppressed": [
+        "hogs",
+        "feedlot",
+        "turkeys"
+      ],
+      "dairyMin": 0,
+      "dairyMax": 0,
+      "hogsMin": 77,
+      "hogsMax": 196,
+      "wetMwe": 0.0007,
+      "wetMaxMwe": 0.0019
+    },
+    {
+      "fips": "06083",
+      "name": "Santa Barbara",
+      "suppressed": [
+        "dairy",
+        "beef_cows"
+      ],
+      "dairyMin": 720,
+      "dairyMax": 15305,
+      "hogsMin": 635,
+      "hogsMax": 635,
+      "wetMwe": 0.0911,
+      "wetMaxMwe": 1.8141
+    },
+    {
+      "fips": "06091",
+      "name": "Sierra",
+      "suppressed": [
+        "dairy",
+        "feedlot",
+        "beef_cows"
+      ],
+      "dairyMin": 1,
+      "dairyMax": 9,
+      "hogsMin": 0,
+      "hogsMax": 0,
+      "wetMwe": 0.0001,
+      "wetMaxMwe": 0.0011
+    },
+    {
+      "fips": "06095",
+      "name": "Solano",
+      "suppressed": [
+        "dairy",
+        "broilers",
+        "turkeys",
+        "beef_cows"
+      ],
+      "dairyMin": 510,
+      "dairyMax": 15095,
+      "hogsMin": 138,
+      "hogsMax": 138,
+      "wetMwe": 0.0616,
+      "wetMaxMwe": 1.7846
+    },
+    {
+      "fips": "06103",
+      "name": "Tehama",
+      "suppressed": [
+        "dairy",
+        "feedlot",
+        "layers",
+        "beef_cows"
+      ],
+      "dairyMin": 120,
+      "dairyMax": 219,
+      "hogsMin": 812,
+      "hogsMax": 812,
+      "wetMwe": 0.0219,
+      "wetMaxMwe": 0.0336
+    },
+    {
+      "fips": "06107",
+      "name": "Tulare",
+      "suppressed": [
+        "hogs",
+        "feedlot",
+        "broilers",
+        "turkeys"
+      ],
+      "dairyMin": 480992,
+      "dairyMax": 480992,
+      "hogsMin": 2581,
+      "hogsMax": 45802,
+      "wetMwe": 56.8484,
+      "wetMaxMwe": 57.2589
+    },
+    {
+      "fips": "06109",
+      "name": "Tuolumne",
+      "suppressed": [
+        "dairy",
+        "turkeys",
+        "beef_cows"
+      ],
+      "dairyMin": 2,
+      "dairyMax": 18,
+      "hogsMin": 49,
+      "hogsMax": 49,
+      "wetMwe": 0.0007,
+      "wetMaxMwe": 0.0026
+    },
+    {
+      "fips": "06113",
+      "name": "Yolo",
+      "suppressed": [
+        "dairy",
+        "feedlot",
+        "beef_cows"
+      ],
+      "dairyMin": 101,
+      "dairyMax": 208,
+      "hogsMin": 695,
+      "hogsMax": 695,
+      "wetMwe": 0.0185,
+      "wetMaxMwe": 0.0312
+    },
+    {
+      "fips": "06115",
+      "name": "Yuba",
+      "suppressed": [
+        "dairy",
+        "beef_cows"
+      ],
+      "dairyMin": 1002,
+      "dairyMax": 15587,
+      "hogsMin": 239,
+      "hogsMax": 239,
+      "wetMwe": 0.1206,
+      "wetMaxMwe": 1.8437
+    }
+  ]
+}
