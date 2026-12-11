@@ -22,15 +22,53 @@ const STATE_NAMES = {
   WI: 'Wisconsin', WY: 'Wyoming',
 };
 
+const METRIC_HELP = {
+  class: 'The screen groups sites into five cooling strategies using the selected crop and station record. Use it to compare greenhouse cooling options.',
+  cd: 'Hours when the outdoor weather triggers the crop’s cooling screen. They set the baseline for the share of cooling hours the pad can cover.',
+  pe: 'An evaporative pad cools air by adding water. In these hours the modeled air meets the crop’s moisture limit and clears its cooling temperature margin. The percentage is its share of cooling hours.',
+  pm: 'The modeled pad air meets the crop’s temperature and moisture limits but misses the extra cooling margin. These hours leave less room for additional greenhouse heat.',
+  pi: 'Hours when modeled air leaving the evaporative pad is too warm or too moist for the crop. More of these hours means another cooling or humidity-control strategy may be needed. The percentage is its share of cooling hours.',
+  cause: 'Among hours when the pad falls short, the screen flags temperature and moisture separately. One hour can have both flags. The split helps distinguish heat from humidity limitations.',
+  pv: 'Hours when outdoor air is cool and dry enough for the passive-ventilation screen. These indicate when outside air can help control greenhouse conditions.',
+  heat: 'Hours assigned to a heating mode by the crop screen. They indicate how frequently the site may require heat.',
+  cdh: 'Cooling degree-hours add up the degrees by which outdoor air exceeds the crop’s upper temperature limit each hour. Two degrees above the limit for three hours contributes six degree-hours. Higher totals indicate more sustained heat.',
+  wb20: 'Wet-bulb temperature reflects how far evaporation can cool outdoor air. Hours above 20 °C identify periods with less evaporative cooling potential.',
+  db04: 'Dry-bulb is ordinary air temperature. Only about 0.4% of valid hours are hotter than this threshold. The paired wet-bulb value describes moisture conditions at the same hour.',
+  wb04: 'Only about 0.4% of valid hours exceed this wet-bulb temperature. It shows how limited evaporative cooling can become during the most humid heat.',
+  observed: 'Annual totals come from the assigned surface station. The median is the middle of the qualifying yearly totals, giving a typical year without letting one extreme year dominate. The temperature extremes use hourly observations.',
+  fit: 'Ordinary least squares fits a straight line to the observed annual values by minimizing squared differences. Extending that line to 2035 shows where the recent trend would lead if it continued. Weather in any given year can differ.',
+  mean: 'The 90% confidence interval describes uncertainty in the estimated mean on the fitted line in 2035. It shows how precisely the annual observations locate that trend.',
+  single: 'The 90% prediction interval describes the range for one year’s outcome under the fitted model. It includes year-to-year weather variation as well as uncertainty in the mean, so it can be wider.',
+  slope: 'The slope is the change per year along the fitted line. The value after ± is one standard error, a measure of how precisely the annual change is estimated.',
+  halves: 'The average of the later half of qualifying years minus the average of the earlier half. It shows whether recent years differed from earlier years. An unpaired middle year is omitted.',
+  signal: 'When the 90% confidence interval for the annual change excludes zero, the fitted series indicates a direction of change. The test applies to this series alone.',
+  shift: 'The map compares the cooling class from fitted hours at the end of the record with the class from the line extended to 2035. A flagged change also requires a 90% slope interval excluding zero for pad shortfall hours or cooling degree-hours.',
+};
+
+function termHelp(label, explanation) {
+  const details = el('details', null, 'term-help');
+  const summary = el('summary');
+  summary.setAttribute('aria-label', `About ${label}`);
+  summary.insertAdjacentHTML('afterbegin', `
+    <svg width="19" height="19" viewBox="0 0 19 19" aria-hidden="true" focusable="false">
+      <circle cx="9.5" cy="9.5" r="9" fill="none" stroke="currentColor"/>
+      <circle cx="9.5" cy="5.5" r="1" fill="currentColor"/>
+      <path d="M9.5 8.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  `);
+  details.append(summary, el('p', explanation));
+  return details;
+}
+
 const TREND_METRICS = [
-  {key: 'pi', label: 'Pad-ineffective', unit: 'h/yr', maxVal: 8760},
-  {key: 'pe', label: 'Pad-effective', unit: 'h/yr', maxVal: 8760},
-  {key: 'cdh', label: 'Cooling deg-h', unit: '°C-h/yr', maxVal: Infinity},
-  {key: 'wb20', label: 'Wet-bulb >20 °C', unit: 'h/yr', maxVal: 8760},
+  {key: 'pi', label: 'Pad falls short', unit: 'h/yr', maxVal: 8760},
+  {key: 'pe', label: 'Pad meets target', unit: 'h/yr', maxVal: 8760},
+  {key: 'cdh', label: 'Cooling degree-hours', unit: '°C-h/yr', maxVal: Infinity},
+  {key: 'wb20', label: 'Wet-bulb above 20 °C', unit: 'h/yr', maxVal: 8760},
 ];
 
 const state = {
-  theme: 'dark',
+  get theme() { return document.documentElement.dataset.theme; },
   crop: 'lettuce',
   layer: 'class',
   region: 'ALL',
@@ -169,7 +207,7 @@ const LAYER_CONFIG = {
   class: {label: 'Siting class', unit: ''},
   pe: {label: 'Pad-effective hours/yr', unit: 'h/yr', min: 0, max: 3500},
   pi: {label: 'Pad-ineffective hours/yr', unit: 'h/yr', min: 0, max: 6500},
-  shift: {label: '2035 linear trend (PI slope)', unit: 'h/yr per yr', min: -60, max: 60},
+  shift: {label: 'Annual change in hours the pad falls short', unit: 'h/yr per yr', min: -60, max: 60},
   wb20: {label: 'Wet-bulb >20 °C hours/yr', unit: 'h/yr', min: 0, max: 6500},
 };
 
@@ -671,6 +709,8 @@ function renderStateView(ctx, W, H, colors) {
 
 /* ---- Legend ---- */
 function renderLegend() {
+  const select = $('layer-select');
+  $('layer-help').replaceChildren(termHelp(select.selectedOptions[0].textContent, METRIC_HELP[state.layer]));
   const container = $('map-legend');
   container.replaceChildren();
 
@@ -712,9 +752,11 @@ function renderLegend() {
   const stops = RAMPS[state.theme][state.layer];
   const wrap = el('div', undefined, 'legend-continuous');
   const head = el('div', undefined, 'legend-continuous-head');
+  const title = el('span', cfg.label + ' (' + cfg.unit + ')');
+  title.append(termHelp(cfg.label, METRIC_HELP[state.layer]));
   head.append(
-    el('span', `${cfg.label} (${cfg.unit})`),
-    el('span', state.layer === 'shift' ? 'Bold outline = trend-flagged 2035 linear class shift (single-series 90% CI)' : '10-year median (2016-2025)')
+    title,
+    el('span', state.layer === 'shift' ? 'Bold outline indicates a change in the projected cooling class' : '10-year median (2016-2025)')
   );
   const ramp = el('div', undefined, 'legend-ramp');
   ramp.style.background = `linear-gradient(to right, ${stops.join(', ')})`;
@@ -738,7 +780,7 @@ function renderSparklineSvg(cropObj, metricKey) {
   const W = 420;
   const H = 188;
   const padL = 48;
-  const padR = 16;
+  const padR = 24;
   const padT = 14;
   const padB = 28;
   const plotW = W - padL - padR;
@@ -807,7 +849,7 @@ function renderSparklineSvg(cropObj, metricKey) {
   const accent = cssVar('--accent') || '#52E619';
   const warn = cssVar('--warn') || '#E8A020';
   const ink = cssVar('--ink') || '#C4D9C8';
-  const ink3 = cssVar('--ink-3') || '#6E7F68';
+  const ink3 = cssVar('--ink-2');
   const line = cssVar('--line') || '#233A1A';
 
   const svg = sEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${meta.label} 2016-2025 annual series and 2035 linear extrapolation`});
@@ -816,7 +858,7 @@ function renderSparklineSvg(cropObj, metricKey) {
     const val = (yMax * i) / 4;
     const y = yPos(val);
     svg.append(sEl('line', {x1: padL, x2: W - padR, y1: y, y2: y, stroke: line, 'stroke-width': 1}));
-    const lbl = sEl('text', {x: padL - 6, y: y + 3, 'text-anchor': 'end', fill: ink3, 'font-size': 9});
+    const lbl = sEl('text', {x: padL - 6, y: y + 3, 'text-anchor': 'end', fill: ink3, 'font-size': 12});
     lbl.textContent = val >= 10000 ? `${(val / 1000).toFixed(0)}k` : fmtInt(val);
     svg.append(lbl);
   }
@@ -873,7 +915,7 @@ function renderSparklineSvg(cropObj, metricKey) {
     const title = sEl('title');
     title.textContent = isQual
       ? `${yr}: ${fmt1(vals[i])} ${meta.unit}`
-      : `${yr}: ${fmt1(vals[i])} ${meta.unit} (incomplete station year <85%, excluded from median and OLS)`;
+      : `${yr}: ${fmt1(vals[i])} ${meta.unit} (less than 85% complete, excluded from the median and fitted line)`;
     circle.append(title);
     svg.append(circle);
   });
@@ -881,21 +923,15 @@ function renderSparklineSvg(cropObj, metricKey) {
   // Projected 2035 endpoint dot
   const p35Dot = sEl('circle', {cx: xYear(2035), cy: yPos(tr.p35), r: 3.4, fill: warn, stroke: ink, 'stroke-width': 1});
   const p35Title = sEl('title');
-  p35Title.textContent = `2035 linear extrapolation: ${fmt1(tr.p35)} ${meta.unit} (90% CI ${fmt1(tr.ciLo)} to ${fmt1(tr.ciHi)}; 90% PI ${fmt1(tr.piLo)} to ${fmt1(tr.piHi)})`;
+  p35Title.textContent = `2035 linear extrapolation: ${fmt1(tr.p35)} ${meta.unit} (90% range for the mean ${fmt1(tr.ciLo)} to ${fmt1(tr.ciHi)}, 90% range for one year ${fmt1(tr.piLo)} to ${fmt1(tr.piHi)})`;
   p35Dot.append(p35Title);
   svg.append(p35Dot);
 
   for (const yr of [2016, 2020, 2025, 2030, 2035]) {
-    const lbl = sEl('text', {x: xYear(yr), y: H - 9, 'text-anchor': 'middle', fill: ink3, 'font-size': 9.5});
+    const lbl = sEl('text', {x: xYear(yr), y: H - 9, 'text-anchor': 'middle', fill: ink3, 'font-size': 12});
     lbl.textContent = String(yr);
     svg.append(lbl);
   }
-
-  const obsLbl = sEl('text', {x: padL + 4, y: padT + 10, fill: accent, 'font-size': 8.5});
-  obsLbl.textContent = `Observed (${nActive}/10 complete yrs)`;
-  const extLbl = sEl('text', {x: xSplit + 6, y: padT + 10, fill: warn, 'font-size': 8.5});
-  extLbl.textContent = 'OLS to 2035 (90% CI / 90% PI)';
-  svg.append(obsLbl, extLbl);
 
   return svg;
 }
@@ -979,7 +1015,7 @@ function renderOverviewInspector(box) {
 
   const shiftNote = el(
     'p',
-    `Trend-flagged (2035 linear extrapolation): ${fmtInt(shiftCount)} of ${fmtInt(total)} ZCTAs (${total ? ((shiftCount / total) * 100).toFixed(1) : '0.0'}%). Single-series 90% CI on PI or CDH slope excludes zero; no multi-site multiplicity adjustment.`,
+    `Trend-flagged (2035 linear extrapolation): ${fmtInt(shiftCount)} of ${fmtInt(total)} ZCTAs (${total ? ((shiftCount / total) * 100).toFixed(1) : '0.0'}%). The 90% interval for the annual change in pad shortfall hours or cooling degree-hours excludes zero. Each site is tested separately.`,
     'inspector-sub'
   );
   box.append(shiftNote);
@@ -1096,7 +1132,7 @@ function renderLocationInspector(box, {zcta, county, dataObj}) {
       : '2035 linear class: unchanged',
     `shift-pill${c.shift2035 ? ' shifted' : ''}`
   );
-  callHead.append(sw, el('strong', cls.label), shiftPill);
+  callHead.append(sw, el('strong', cls.label), termHelp('cooling recommendation', METRIC_HELP.class), shiftPill, termHelp('projected change in class', METRIC_HELP.shift));
   callout.append(
     callHead,
     el('p', `Typical fit: ${cls.structureFit}.`),
@@ -1124,23 +1160,29 @@ function renderLocationInspector(box, {zcta, county, dataObj}) {
   const m = c.med;
   const tbl = el('table', undefined, 'metrics-mini-table');
   const tbody = el('tbody');
+  const caption = el('caption', 'Observed · 2016–2025');
+  caption.append(termHelp('observed values', METRIC_HELP.observed), el('span', 'Annual hours and degree-hours are medians of qualifying years.', 'metric-basis'));
+  tbl.append(caption);
   const rows = [
-    ['Cooling demand (10-yr median)', `${fmt1(m.cd)} h/yr`],
-    ['Pad-effective (PE)', `${fmt1(m.pe)} h/yr (${fmtPct(c.shares.pe)})`],
-    ['Pad-marginal (PM)', `${fmt1(m.pm)} h/yr`],
-    ['Pad-ineffective (PI)', `${fmt1(m.pi)} h/yr (${fmtPct(c.shares.pi)})`],
-    ['PI cause split (Temp / Moisture)', `${fmt1(m.tf)} / ${fmt1(m.mf)} h/yr`],
-    ['Passive vent cool-dry', `${fmt1(m.pv)} h/yr`],
-    ['Heating weather', `${fmt1(m.heat)} h/yr`],
-    ['Cooling degree-hours (CDH)', `${fmtInt(m.cdh)} °C-h/yr`],
-    ['Wet-bulb >20 °C', `${fmt1(m.wb20)} h/yr`],
-    ['0.4% dry-bulb (coincident WB)', `${fmt2(c.ex.db04)} °C (${fmt2(c.ex.wbAtDb04)} °C)`],
-    ['0.4% wet-bulb', `${fmt2(c.ex.wb04)} °C`],
+    ['Cooling demand', 'cd', `${fmt1(m.cd)} h/yr`],
+    ['Pad meets target', 'pe', `${fmt1(m.pe)} h/yr (${fmtPct(c.shares.pe)})`],
+    ['Pad has little cooling margin', 'pm', `${fmt1(m.pm)} h/yr`],
+    ['Pad falls short', 'pi', `${fmt1(m.pi)} h/yr (${fmtPct(c.shares.pi)})`],
+    ['Temperature / moisture limits', 'cause', `${fmt1(m.tf)} / ${fmt1(m.mf)} h/yr`],
+    ['Cool, dry air for ventilation', 'pv', `${fmt1(m.pv)} h/yr`],
+    ['Heating weather', 'heat', `${fmt1(m.heat)} h/yr`],
+    ['Cooling degree-hours', 'cdh', `${fmtInt(m.cdh)} °C·h/yr`],
+    ['Wet-bulb above 20 °C', 'wb20', `${fmt1(m.wb20)} h/yr`],
+    ['Hottest 0.4% threshold (paired wet-bulb)', 'db04', `${fmt2(c.ex.db04)} °C (${fmt2(c.ex.wbAtDb04)} °C)`],
+    ['Highest 0.4% wet-bulb threshold', 'wb04', `${fmt2(c.ex.wb04)} °C`],
   ];
-  for (const [label, value] of rows) {
-    const tr = el('tr');
-    tr.append(el('td', label), el('td', value));
-    tbody.append(tr);
+  for (const [label, key, value] of rows) {
+    const row = el('tr');
+    const heading = el('th', label);
+    heading.scope = 'row';
+    heading.append(termHelp(label, METRIC_HELP[key]));
+    row.append(heading, el('td', value));
+    tbody.append(row);
   }
   tbl.append(tbody);
   box.append(tbl);
@@ -1150,14 +1192,16 @@ function renderLocationInspector(box, {zcta, county, dataObj}) {
   const cmp = el('div', undefined, 'crop-compare-box');
   cmp.append(
     el('strong', `${otherLabel}: `),
-    document.createTextNode(`${otherCls.label} (PI ${fmt1(otherC.med.pi)} h/yr, PE ${fmt1(otherC.med.pe)} h/yr).`)
+    document.createTextNode(`${otherCls.label} (pad falls short for ${fmt1(otherC.med.pi)} h/yr and meets target for ${fmt1(otherC.med.pe)} h/yr).`)
   );
   box.append(cmp);
 
   // Sparkline + OLS 2035 extrapolation block
   const trendBlock = el('div', undefined, 'trend-block');
   const tHead = el('div', undefined, 'trend-head');
-  tHead.append(el('h3', '2016-2025 annual trend & 2035 OLS'));
+  const trendTitle = el('h3', 'How cooling needs could change by 2035');
+  trendTitle.append(termHelp('the straight-line projection', METRIC_HELP.fit));
+  tHead.append(trendTitle);
   const tabs = el('div', undefined, 'trend-metric-tabs');
   for (const tm of TREND_METRICS) {
     const btn = el('button', tm.label);
@@ -1166,8 +1210,11 @@ function renderLocationInspector(box, {zcta, county, dataObj}) {
     btn.addEventListener('click', () => {
       state.trendMetric = tm.key;
       renderInspector();
+      box.querySelector('.trend-metric-tabs [aria-pressed="true"]').focus({preventScroll: true});
     });
-    tabs.append(btn);
+    const option = el('div', null, 'trend-option');
+    option.append(btn, termHelp(tm.label, METRIC_HELP[tm.key]));
+    tabs.append(option);
   }
   tHead.append(tabs);
   trendBlock.append(tHead);
@@ -1175,34 +1222,40 @@ function renderLocationInspector(box, {zcta, county, dataObj}) {
   const sparkWrap = el('div', undefined, 'sparkline-wrap');
   sparkWrap.append(renderSparklineSvg(c, state.trendMetric));
   trendBlock.append(sparkWrap);
+  const guide = el('p', null, 'chart-guide');
+  guide.append(el('strong', 'Observed'), ` · 2016–2025 (${dataObj.qualYrs}/10 qualifying years). `, el('strong', 'Projected'), ' · dashed line to 2035. The inner band shows uncertainty in the mean. The outer band shows the range for one year.');
+  trendBlock.append(guide);
 
   const activeMetric = TREND_METRICS.find(tm => tm.key === state.trendMetric) || TREND_METRICS[0];
   const tr = c.tr[state.trendMetric];
   if (tr) {
-    const dl = el('dl', undefined, 'trend-stats');
-    const statItems = [
-      ['OLS slope (2016-2025)', `${fmtSigned2(tr.slope)} ± ${fmt2(tr.se)} ${activeMetric.unit}/yr`],
-      ['5-yr shift (late vs early)', `${fmtSigned1(tr.d5)} ${activeMetric.unit}`],
-      ['2035 OLS central (90% CI)', `${fmt1(tr.p35)} (${fmt1(tr.ciLo)} to ${fmt1(tr.ciHi)})`],
-      ['2035 single-year 90% PI', `${fmt1(tr.piLo)} to ${fmt1(tr.piHi)} ${activeMetric.unit}`],
-      ['Single-series 90% CI != 0', tr.sig90 ? 'Yes (excludes zero)' : 'No (includes zero)'],
-      ['OLS class 2025 -> 2035', `${SITING_CLASS_BY_ID[c.cls2025]?.shortLabel} -> ${SITING_CLASS_BY_ID[c.cls2035]?.shortLabel}`],
-    ];
-    for (const [k, v] of statItems) {
-      const wrap = el('div');
-      wrap.append(el('dt', k), el('dd', v));
-      dl.append(wrap);
-    }
-    trendBlock.append(dl);
+    const unit = activeMetric.unit;
+    const stats = (items) => {
+      const list = el('dl', null, 'trend-stats');
+      for (const [label, value, key] of items) {
+        const item = el('div');
+        const term = el('dt', label);
+        term.append(termHelp(label, METRIC_HELP[key]));
+        item.append(term, el('dd', value));
+        list.append(item);
+      }
+      return list;
+    };
+    trendBlock.append(stats([
+      ['Projected for 2035', `${fmt1(tr.p35)} ${unit}`, 'fit'],
+      ['90% confidence interval for the mean', `${fmt1(tr.ciLo)} to ${fmt1(tr.ciHi)} ${unit}`, 'mean'],
+      ['90% prediction interval for one year', `${fmt1(tr.piLo)} to ${fmt1(tr.piHi)} ${unit}`, 'single'],
+      ['Cooling class from 2025 to 2035', `${SITING_CLASS_BY_ID[c.cls2025]?.shortLabel} → ${SITING_CLASS_BY_ID[c.cls2035]?.shortLabel}`, 'shift'],
+    ]));
+    const more = el('details', null, 'trend-method');
+    more.append(el('summary', 'How the trend was fitted'), el('p', METRIC_HELP.fit), stats([
+      ['Annual change ± standard error', `${fmtSigned2(tr.slope)} ± ${fmt2(tr.se)} ${unit} per year`, 'slope'],
+      ['Later years compared with earlier years', `${fmtSigned1(tr.d5)} ${unit}`, 'halves'],
+      ['Does the trend have a clear direction?', tr.sig90 ? 'Yes (interval excludes zero)' : 'No (interval includes zero)', 'signal'],
+    ]));
+    trendBlock.append(more);
   }
 
-  trendBlock.append(
-    el(
-      'p',
-      'Linear trend extrapolation from 2016-2025 surface station observations, not a climate model.',
-      'trend-disclaimer'
-    )
-  );
   box.append(trendBlock);
 }
 
@@ -1229,7 +1282,7 @@ function renderValidationSection() {
     const cTbl = el('table');
     const cHead = el('thead');
     const chr = el('tr');
-    for (const col of ['City (ZIP)', 'NOAA station (Elev)', 'GHCNh class', 'NASA MERRA-2 class', 'GHCNh CD / PI', 'NASA CD / PI', '0.4% DB / WB (GHCNh vs NASA)']) {
+    for (const col of ['City (ZIP)', 'NOAA station (Elev)', 'GHCNh class', 'NASA MERRA-2 class', 'Station cooling demand / pad shortfall', 'NASA cooling demand / pad shortfall', '0.4% DB / WB (GHCNh vs NASA)']) {
       const th = el('th', col);
       th.scope = 'col';
       chr.append(th);
@@ -1270,7 +1323,7 @@ function renderValidationSection() {
     kpis.replaceChildren();
     const cards = [
       ['Pad-ineffective MAE / bias', `${fmt1(hc.padIneffectiveMAEHours)} h`, `Bias ${fmtSigned1(hc.padIneffectiveBiasHours)} h · RMSE ${fmt1(hc.padIneffectiveRMSEHours)} h (${hc.sitesCount} sites)`],
-      ['PI inside 90% PI band', `${hc.padIneffectiveInsidePI90Count} / ${hc.sitesCount} (${fmt1(hc.padIneffectiveInsidePI90Pct)}%)`, `CDH inside 90% PI: ${hc.cdhInsidePI90Count}/${hc.sitesCount} (${fmt1(hc.cdhInsidePI90Pct)}%)`],
+      ['Pad shortfall within the 90% single-year range', `${hc.padIneffectiveInsidePI90Count} / ${hc.sitesCount} (${fmt1(hc.padIneffectiveInsidePI90Pct)}%)`, `Cooling degree-hours within range: ${hc.cdhInsidePI90Count}/${hc.sitesCount} (${fmt1(hc.cdhInsidePI90Pct)}%)`],
       ['2025 class agreement', `${hc.classAgreement2025Count} / ${hc.sitesCount}`, 'OLS 2006-2015 vs observed 2025'],
     ];
     for (const [label, value, sub] of cards) {
@@ -1282,7 +1335,7 @@ function renderValidationSection() {
     const tbl = el('table');
     const thead = el('thead');
     const htr = el('tr');
-    for (const col of ['Site (ZIP)', 'OLS 2025 PI', '90% PI band', 'Obs 2025 PI', 'Error', 'PI / CDH in 90%', 'Class match']) {
+    for (const col of ['Site (ZIP)', 'Projected pad shortfall (2025)', '90% single-year range (h)', 'Observed pad shortfall (2025)', 'Error', 'Shortfall / degree-hours within range', 'Class match']) {
       const th = el('th', col);
       th.scope = 'col';
       htr.append(th);
@@ -1644,7 +1697,7 @@ function updateTooltip(hit, mx, my) {
     tip.append(
       el('div', `${st.icao} · ${st.name} (${st.state})`, 'tt-title'),
       el('div', `${cls.label} · Elev ${fmtInt(st.elevM)} m · ${fmt1(st.validPct)}% valid`, 'tt-meta'),
-      el('div', `PE ${fmt1(c.med.pe)} h · PI ${fmt1(c.med.pi)} h · 0.4% WB ${fmt1(c.ex.wb04)} °C`, 'tt-meta')
+      el('div', `Pad meets target ${fmt1(c.med.pe)} h · Falls short ${fmt1(c.med.pi)} h · 0.4% WB ${fmt1(c.ex.wb04)} °C`, 'tt-meta')
     );
   } else if (hit.kind === 'county') {
     const st = hit.station;
@@ -1653,7 +1706,7 @@ function updateTooltip(hit, mx, my) {
     tip.append(
       el('div', `${hit.county.n}, ${hit.county.st}`, 'tt-title'),
       el('div', `${cls.label} (via ${st.icao}, ${fmt1(hit.county.d)} km)`, 'tt-meta'),
-      el('div', `PE ${fmt1(c.med.pe)} h · PI ${fmt1(c.med.pi)} h · Elev ${fmtInt(st.elevM)} m`, 'tt-meta')
+      el('div', `Pad meets target ${fmt1(c.med.pe)} h · Falls short ${fmt1(c.med.pi)} h · Elev ${fmtInt(st.elevM)} m`, 'tt-meta')
     );
   } else if (hit.kind === 'zcta') {
     const rec = state.zctaByCode.get(hit.id);
@@ -1664,7 +1717,7 @@ function updateTooltip(hit, mx, my) {
     tip.append(
       el('div', `ZIP ${hit.id} · ${cityStr}`, 'tt-title'),
       el('div', (cls ? cls.label : 'No data') + srcNote, 'tt-meta'),
-      el('div', c ? `PE ${fmt1(c.med.pe)} h · PI ${fmt1(c.med.pi)} h · Twb>20: ${fmt1(c.med.wb20)} h` : '', 'tt-meta')
+      el('div', c ? `Pad meets target ${fmt1(c.med.pe)} h · Falls short ${fmt1(c.med.pi)} h · Twb>20: ${fmt1(c.med.wb20)} h` : '', 'tt-meta')
     );
   } else if (hit.kind === 'state') {
     tip.append(
@@ -1799,26 +1852,28 @@ function updateCropNote() {
   const c = state.stations?.crops?.[state.crop];
   if (!c) return;
   const dpSens = state.validation?.ghcnh?.tomatoDewPointSensitivity;
-  $('crop-note').textContent = state.crop === 'tomato'
-    ? `Day ${c.dayTargetC} °C / night ${c.nightTargetC} °C (±${c.tempToleranceC} °C), VPD ${c.vpdMin}-${c.vpdMax} kPa, max dew point ${c.maxDewPointC} °C (matches ${c.nightTargetC} °C night floor with ~1.5 °C transpiration buffer${dpSens ? `; raising to ${dpSens.vpdEquivalentMaxDewPointC} °C flips ${fmt1(dpSens.zctasFlippedPct)}% of ZCTAs` : ''}).`
-    : `Day ${c.dayTargetC} °C / night ${c.nightTargetC} °C (±${c.tempToleranceC} °C), VPD ${c.vpdMin}-${c.vpdMax} kPa, max dew point ${c.maxDewPointC} °C, 80% pad effectiveness, 2.8 °C pad margin.`;
-}
-
-function setTheme(theme) {
-  state.theme = theme === 'light' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = state.theme;
-  $('theme-toggle').textContent = state.theme === 'light' ? 'Instrument dark' : 'Archive light';
-  $('brand-logo').src = new URL(`../assets/logo-${state.theme === 'light' ? 'black' : 'white'}.png`, import.meta.url).href;
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.content = state.theme === 'light' ? '#F3F0ED' : '#0D1A0D';
-  renderLegend();
-  renderMap();
-  renderInspector();
+  const note = $('crop-note');
+  note.replaceChildren(
+    `Day ${c.dayTargetC} °C / night ${c.nightTargetC} °C (±${c.tempToleranceC} °C). Air drying demand ${c.vpdMin}–${c.vpdMax} kPa`,
+    termHelp('air drying demand', 'Vapor pressure deficit is the gap between saturation and the current water-vapor pressure. It indicates how readily air can draw moisture from the crop.'),
+    `. Maximum dew point ${c.maxDewPointC} °C`,
+    termHelp('dew point', 'Dew point is the temperature at which moisture would begin to condense. The screen uses this limit to check whether supply air is too humid for the crop.'),
+  );
+  if (state.crop === 'tomato') {
+    note.append(` (${c.nightTargetC} °C night floor with about 1.5 °C of moisture headroom).`);
+    if (dpSens) note.append(` Raising the limit to ${dpSens.vpdEquivalentMaxDewPointC} °C changes the class for ${fmt1(dpSens.zctasFlippedPct)}% of ZIP areas.`);
+  } else {
+    note.append('. Pad effectiveness 80%', termHelp('pad effectiveness', 'The pad is assumed to achieve 80% of the temperature drop possible through evaporation. This equipment assumption affects how often the pad can reach the crop target.'),
+      '. Cooling margin 2.8 °C', termHelp('cooling margin', 'The screen checks for extra cooling below the crop’s upper limit. This margin leaves room for heat gained inside the greenhouse.'), '.');
+  }
 }
 
 function bindControls() {
-  $('theme-toggle').addEventListener('click', () => {
-    setTheme(state.theme === 'light' ? 'dark' : 'light');
+  window.addEventListener('atlas-theme-change', () => {
+    if (!state.stations) return;
+    renderLegend();
+    renderMap();
+    renderInspector();
   });
 
   for (const btn of $('crop-toggle').querySelectorAll('button[data-crop]')) {

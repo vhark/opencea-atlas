@@ -1,11 +1,31 @@
 # OpenCEA Atlas
 
-[Open the atlas](https://vhark.github.io/opencea-atlas/) to screen US locations for greenhouse cooling, biogas feedstock and protected agriculture. The Scenario Modeler compares county-level layers. The Site Evaluator supports location-specific weather analysis.
+OpenCEA Atlas is a Grownetics project for screening US locations by greenhouse cooling, biogas feedstock, and existing protected agriculture. Use it to shortlist sites for further engineering and field checks.
 
-Cooling siting and scenario results use 2016–2025 NOAA GHCNh surface station observations. Each county and ZIP Code Tabulation Area references a station. The validation table includes a historical NASA gridded comparison.
+[Open the Atlas](https://vhark.github.io/opencea-atlas/) · [Read the site guide](https://vhark.github.io/opencea-atlas/docs/)
 
-The greenhouse footprint layer is under development. Lake County, Ohio and Lancaster County, Pennsylvania each have 40 sample candidates with aerial imagery. Dot color identifies footprint area. Source matches can include adjoining buildings. The structure classifier is untrained.
+- Compare evaporative cooling suitability and projected changes. [Cooling Siting Map](https://vhark.github.io/opencea-atlas/evaluator/map/)
+- Explore livestock manure, organic waste, and existing digesters. [Biogas Feedstock Map](https://vhark.github.io/opencea-atlas/biogas/)
+- Find reported protected production area and inspect sample building footprints. [Greenhouse Atlas](https://vhark.github.io/opencea-atlas/greenhouses/)
+- Filter counties across the three datasets and export your shortlist. [Scenario Modeler](https://vhark.github.io/opencea-atlas/scenario/)
+- Examine weather and cooling assumptions for a specific location. [Site Evaluator](https://vhark.github.io/opencea-atlas/evaluator/)
 
-Serve this directory with `python3 -m http.server 8000` and open `http://localhost:8000/`. GitHub Pages serves the same files from the main branch.
+Each map and the Scenario Modeler offer a first-visit tour that you can replay from the page.
 
-Viewer code is MIT licensed. See [NOTICE](NOTICE), [evaluator sources](evaluator/NOTICE) and [biogas sources](biogas/NOTICE). Footprints and derived rollups are distributed separately under ODbL 1.0. Map data © OpenStreetMap contributors and Overture Maps Foundation. Aerial imagery is from USDA NAIP.
+## Run locally
+
+Clone the published branch and serve it with Python 3. The site runs in the browser without a build step.
+
+```sh
+git clone --branch main --single-branch https://github.com/vhark/opencea-atlas.git
+cd opencea-atlas
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+[Open the local Atlas](http://127.0.0.1:8000/)
+
+## Help and licensing
+
+Report a bug or suggest a change through the repository. [GitHub Issues](https://github.com/vhark/opencea-atlas/issues)
+
+The viewer code is MIT licensed. Data licensing and attribution vary by layer. [MIT license](LICENSE) · [Data notices](NOTICE)

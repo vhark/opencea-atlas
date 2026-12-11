@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use the OpenCEA Atlas maps and Scenario Modeler to screen greenhouse sites.">
+  <title>Site guide | OpenCEA Atlas</title>
+  <script src="../assets/atlas-theme.js"></script>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/atlas-theme.css">
+<link rel="stylesheet" href="../assets/atlas-ui.css">
+</head>
+<body>
+  <header class="atlas-site-header"><div class="atlas-site-bar"><a class="atlas-site-brand" href="../"><img src="../assets/logo-black.png" class="atlas-brand-light" alt="Grownetics" width="88" height="26"><img src="../assets/logo-white.png" class="atlas-brand-dark" alt="Grownetics" width="88" height="26"><span>OpenCEA Atlas</span></a><nav class="atlas-site-nav" aria-label="OpenCEA Atlas pages"><a href="../">Home</a><a href="../evaluator/map/">Cooling Map</a><a href="../biogas/">Biogas Map</a><a href="../greenhouses/">Greenhouse Atlas</a><a href="../scenario/">Scenario Modeler</a><a href="../evaluator/">Site Evaluator</a></nav><div class="atlas-header-actions"><a href="../docs/" aria-current="page">Docs</a><a href="https://github.com/vhark/opencea-atlas">GitHub</a><atlas-theme-toggle></atlas-theme-toggle></div></div></header>
+  <main class="atlas-docs">
+    <h1>OpenCEA Atlas site guide</h1>
+    <p>Use the Atlas to screen locations by climate, biogas feedstock, and existing greenhouse activity. Take a shortlist into site-specific engineering and field checks.</p>
+    <nav class="atlas-docs-index" aria-label="On this page">
+      <a href="#cooling-map">Cooling Map</a>
+      <a href="#biogas-map">Biogas Map</a>
+      <a href="#greenhouses">Greenhouse Atlas</a>
+      <a href="#scenario-modeler">Scenario Modeler</a>
+      <a href="#site-evaluator">Site Evaluator</a>
+      <a href="#sources">Data and licensing</a>
+    </nav>
+    <p>The maps and Scenario Modeler show a tour on your first visit. Choose <strong>Tour</strong> in the header to replay it.</p>
+
+    <section aria-labelledby="cooling-map">
+      <h2 id="cooling-map">Compare cooling strategies for a ZIP code</h2>
+      <ol>
+        <li>Open the <a href="../evaluator/map/">Cooling Map</a>. Enter a five-digit ZIP code and choose <strong>Locate</strong>. Try 80202 for Denver.</li>
+        <li>Choose <strong>Cool leafy greens</strong> or <strong>Warm fruiting crop</strong>. Change <strong>Map layer</strong> to compare the recommended strategy and the hours when evaporative pads meet or fall short of the target.</li>
+        <li>Read the location detail panel. Check the observed years, assigned station, and the 2035 projection. Open the adjacent info buttons for definitions.</li>
+      </ol>
+      <p>The screen assigns NOAA hourly surface observations from 2016–2025 to counties and Census ZIP Code Tabulation Areas. A ZIP Code Tabulation Area approximates the area of a postal ZIP code. The 2035 projection extends a straight line fitted to the observed annual values. Its intervals show uncertainty in the fitted mean and in one year's outcome. See the <a href="../evaluator/map/#validation">cooling map validation and sources</a>.</p>
+    </section>
+
+    <section aria-labelledby="biogas-map">
+      <h2 id="biogas-map">Compare biogas feedstock potential</h2>
+      <ol>
+        <li>Open the <a href="../biogas/">Biogas Map</a>. Search by county or five-digit ZIP code. Use <strong>State Scope</strong> to narrow the view.</li>
+        <li>Use <strong>Map Layer</strong> to compare wet manure, all livestock manure, combined organic waste, and the estimated potential after existing digesters.</li>
+        <li>Open the feedstock inspector to see the source inputs and estimated energy output. Use <strong>AgSTAR digesters</strong> to show documented facilities. Download the data as CSV or GeoJSON.</li>
+      </ol>
+      <p>ZIP-area values reference the underlying county data. Electrical and thermal outputs depend on the conversion assumptions shown on the map. Feedstock agreements, haul costs, interconnection, and equipment sizing require a site study.</p>
+    </section>
+
+    <section aria-labelledby="greenhouses">
+      <h2 id="greenhouses">Find existing protected growing area</h2>
+      <ol>
+        <li>Open the <a href="../greenhouses/">Greenhouse Atlas</a> and choose <strong>US National (USDA 2022)</strong>. Select a county to see its reported protected growing area.</li>
+        <li>Open the Lake County, Ohio, or Lancaster County, Pennsylvania, sample to see candidate building footprints.</li>
+        <li>Select a candidate to inspect aerial imagery and footprint source information. Dot color represents footprint area.</li>
+      </ol>
+      <p>The national layer uses the USDA Census of Agriculture. The footprint layer is under development. Candidate matches can include adjacent buildings, and the structure classifier is untrained.</p>
+    </section>
+
+    <section aria-labelledby="scenario-modeler">
+      <h2 id="scenario-modeler">Build a county shortlist</h2>
+      <ol>
+        <li>Open the <a href="../scenario/">Scenario Modeler</a> and choose a preset.</li>
+        <li>Set your crop, cooling or heating fit, minimum biogas potential, and existing greenhouse area. The map highlights counties that meet the criteria.</li>
+        <li>Select a county on the map or in the shortlist to compare the three datasets. Choose <strong>Export CSV Shortlist</strong> to download all matching counties.</li>
+      </ol>
+      <p>Results show where county-level criteria coincide. Confirm site-level conditions, feedstock availability, and distances before making an investment decision.</p>
+    </section>
+
+    <section aria-labelledby="site-evaluator">
+      <h2 id="site-evaluator">Evaluate a particular location</h2>
+      <p>Open the <a href="../evaluator/">Site Evaluator</a> to work with site weather and equipment assumptions. Use <strong>Analyze</strong> for the screening workspace, or <strong>Learn</strong> and the <a href="../evaluator/lab/">air-state lab</a> for psychrometrics lessons.</p>
+    </section>
+
+    <section aria-labelledby="sources">
+      <h2 id="sources">Data and licensing</h2>
+      <p>Each map has its own source and method notes. The repository's <a href="https://github.com/vhark/opencea-atlas/blob/main/NOTICE">data notices</a> list the license and attribution for each layer. The viewer uses the MIT license. The ODbL footprint downloads appear with the sample maps.</p>
+    </section>
+  </main>
+</body>
+</html>

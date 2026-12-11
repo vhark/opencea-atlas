@@ -1751,47 +1751,47 @@
     },
     "screenshots": [
       {
-        "path": "/tmp/osf-airflow-evidence/conditioned-doas-hot-humid.png",
+        "path": "conditioned-doas-hot-humid.png",
         "bytes": 128637,
         "sha256": "2c4a6bcd70f2fe63b3a720011162bc91869fa88e3f7af039962d326ca096c3fa"
       },
       {
-        "path": "/tmp/osf-airflow-evidence/conditioned-mobile.png",
+        "path": "conditioned-mobile.png",
         "bytes": 65495,
         "sha256": "733a95999f951f99a0fa3d5c7abe24723d155ada0cd4e76952d93e622894d84d"
       },
       {
-        "path": "/tmp/osf-airflow-evidence/release-ui-1440.png",
+        "path": "release-ui-1440.png",
         "bytes": 128279,
         "sha256": "36799976d68162b01c5249d4e6594e6a5ee0b61cd41ae848db10cdf707905061"
       },
       {
-        "path": "/tmp/osf-airflow-evidence/release-ui-390.png",
+        "path": "release-ui-390.png",
         "bytes": 60209,
         "sha256": "420e00dbd37170ae66c9ef8b0e604701d90c187d8122299d7ba43a86db4e8f8a"
       },
       {
-        "path": "/tmp/osf-airflow-evidence/release-brief-1440-field-os-dark.png",
+        "path": "release-brief-1440-field-os-dark.png",
         "bytes": 167247,
         "sha256": "e5a8acb276fda6bc7a19a622457aa71fc8bcd6afe30d742fdbfa7f5560e495b7"
       },
       {
-        "path": "/tmp/osf-airflow-evidence/release-brief-390-field-os-dark.png",
+        "path": "release-brief-390-field-os-dark.png",
         "bytes": 82513,
         "sha256": "ff043d010b71640c8682d3b17c3c18228da9a4da30451101685c2fe1140ebe8e"
       },
       {
-        "path": "/tmp/osf-airflow-evidence/release-report-1440-field-os-dark.png",
+        "path": "release-report-1440-field-os-dark.png",
         "bytes": 169551,
         "sha256": "c7a22ccd62bba9952051afd59a908352ddf76dc9fe7b2337437d71646a0eb425"
       },
       {
-        "path": "/tmp/osf-airflow-evidence/release-report-390-field-os-dark.png",
+        "path": "release-report-390-field-os-dark.png",
         "bytes": 80092,
         "sha256": "a580be4ce8bc078e6767466f5d320df40df7908025c9bf954846905ac7b29758"
       },
       {
-        "path": "/tmp/osf-airflow-evidence/release-cost-populations.png",
+        "path": "release-cost-populations.png",
         "bytes": 303790,
         "sha256": "ceab2810a05d93698cdc3c63cf4a701c5ae80b7fe85b5cd1a0b246122d406d1f"
       }

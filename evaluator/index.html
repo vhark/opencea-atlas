@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0D1A0D">
+  <meta name="theme-color" content="#F3F0ED">
+  <script src="assets/atlas-theme.js"></script>
   <meta name="description" content="Compare climate-control strategies against historical weather. An open, assumption-based screening tool for controlled-environment agriculture.">
   <title>CEA Psychrometric Site Evaluator | Grownetics</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -14,15 +15,13 @@
        otherwise invisible and will silently hide a CSS edit. -->
   <link rel="stylesheet" href="styles.css?v=5">
   <script type="module" src="src/app.js"></script>
+  <link rel="stylesheet" href="assets/atlas-theme.css">
+<link rel="stylesheet" href="../assets/atlas-ui.css">
 </head>
 <body>
-<style>.ocea-ribbon{background:#091309;border-bottom:1px solid #233A1A;padding:6px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font:500 10px/1.2 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#A0AF9A;}.ocea-ribbon-brand{color:#C4D9C8;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;}.ocea-ribbon-dot{width:6px;height:6px;background:#52E619;display:inline-block;}.ocea-ribbon-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.ocea-ribbon-nav a{color:#A0AF9A;text-decoration:none;padding:4px 9px;border:1px solid #233A1A;border-radius:5px;}.ocea-ribbon-nav a:hover{color:#C4D9C8;border-color:#6E7F68;}.ocea-ribbon-nav a.ocea-active{color:#52E619;border-color:#52E619;background:rgba(82,230,25,.1);}:root[data-theme='light'] .ocea-ribbon{background:#EAE7E1;border-bottom-color:#CFC9BE;color:#5A5C5E;}:root[data-theme='light'] .ocea-ribbon-brand{color:#2B2C2E;}:root[data-theme='light'] .ocea-ribbon-dot{background:#3D8B04;}:root[data-theme='light'] .ocea-ribbon-nav a{color:#5A5C5E;border-color:#CFC9BE;}:root[data-theme='light'] .ocea-ribbon-nav a.ocea-active{color:#3D8B04;border-color:#3D8B04;background:rgba(61,139,4,.1);}</style>
-<nav class="ocea-ribbon" aria-label="OpenCEA Atlas suite navigation"><a class="ocea-ribbon-brand" href="../"><span class="ocea-ribbon-dot"></span>OpenCEA Atlas Suite</a><div class="ocea-ribbon-nav"><a href="../">Home</a><a href="../evaluator/map/">Cooling Map</a><a href="../biogas/">Biogas Map</a><a href="../greenhouses/">Greenhouse Atlas</a><a href="../scenario/">Scenario Modeler</a><a href="../evaluator/" class="ocea-active">Site Evaluator</a></div></nav>
-
 <a id="skip-link" class="skip-link" href="#workspace">Skip to analysis</a>
 <div class="orbital" aria-hidden="true"><svg viewBox="0 0 800 800" fill="none"><circle cx="400" cy="400" r="380" stroke="#F5F5F0" stroke-width="1"../><circle cx="400" cy="400" r="280" stroke="#F5F5F0" stroke-width="0.5"../><circle cx="400" cy="120" r="4" fill="#4DB405"../></svg></div>
-<header class="topbar">
-  <a class="wordmark" href="./" aria-label="CEA Psychrometric Site Evaluator home"><img class="logo" src="assets/logo-white.png" alt="Grownetics" width="1584" height="474"><span class="product">Site Evaluator</span></a>
+<header class="atlas-site-header"><div class="atlas-site-bar"><a class="atlas-site-brand" href="../"><img src="../assets/logo-black.png" class="atlas-brand-light" alt="Grownetics" width="88" height="26"><img src="../assets/logo-white.png" class="atlas-brand-dark" alt="Grownetics" width="88" height="26"><span>OpenCEA Atlas</span></a><nav class="atlas-site-nav" aria-label="OpenCEA Atlas pages"><a href="../">Home</a><a href="../evaluator/map/">Cooling Map</a><a href="../biogas/">Biogas Map</a><a href="../greenhouses/">Greenhouse Atlas</a><a href="../scenario/">Scenario Modeler</a><a href="../evaluator/" aria-current="page">Site Evaluator</a></nav><div class="atlas-header-actions"><a href="../docs/">Docs</a><a href="https://github.com/vhark/opencea-atlas">GitHub</a><atlas-theme-toggle></atlas-theme-toggle></div></div></header><header class="topbar atlas-page-tools">
   <div class="header-actions"><div id="view-switch" class="segmented viewswitch" role="tablist" aria-label="Workspace view"><button id="analyze-tab" type="button" role="tab" aria-selected="true" aria-controls="analyze-view" tabindex="0">Analyze</button><button id="learn-tab" type="button" role="tab" aria-selected="false" aria-controls="learn-view" tabindex="-1">Learn</button></div><button id="tour-button" type="button" class="tour-button">Take the tour</button><a href="map/">Cooling map</a><a href="lab/">Air-state lab</a><a href="#sources">Sources &amp; limits</a><span class="version">Screening 0.4.0</span></div>
 </header>
 <main>

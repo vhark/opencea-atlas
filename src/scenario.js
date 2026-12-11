@@ -83,7 +83,6 @@ const PRESETS = {
 };
 
 const state = {
-  theme: localStorage.getItem('opencea-theme') === 'light' ? 'light' : 'dark',
   activePreset: 'overview',
   overlayAgstar: true,
   legendFilter: null,
@@ -141,17 +140,12 @@ function cssVar(name) {
 }
 
 function isLight() {
-  return state.theme === 'light';
+  return document.documentElement.dataset.theme === 'light';
 }
 
 function pickColor(entry) {
   if (!entry) return isLight() ? '#DCD8CF' : '#1E2D1C';
   return isLight() ? entry.colorLight : entry.colorDark;
-}
-
-function applyTheme() {
-  document.documentElement.dataset.theme = isLight() ? 'light' : '';
-  $('theme-toggle').textContent = isLight() ? 'Instrument dark' : 'Archive light';
 }
 
 function resizeCanvas() {
@@ -717,10 +711,7 @@ function zoomBy(factor, cx, cy) {
 }
 
 function bindEvents() {
-  $('theme-toggle').addEventListener('click', () => {
-    state.theme = isLight() ? 'dark' : 'light';
-    localStorage.setItem('opencea-theme', state.theme);
-    applyTheme();
+  window.addEventListener('atlas-theme-change', () => {
     renderLegend();
     renderMap();
     renderInspector();
@@ -808,7 +799,6 @@ async function fetchJson(url) {
 }
 
 async function init() {
-  applyTheme();
   bindEvents();
   resizeCanvas();
 

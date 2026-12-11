@@ -118,7 +118,6 @@ $('reveal').addEventListener('click',()=>{
  state.revealed=true;render();
 });
 $('chart-pressure').addEventListener('change',render);$('match-pressure').addEventListener('click',()=>{$('chart-pressure').value=state.input.pressurePa/1000;render();});
-$('theme').addEventListener('click',()=>{const light=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=light?'light':'dark';$('theme').textContent=light?'Dark theme':'Light theme';document.querySelector('.logo').src=new URL(`../../assets/logo-${light?'black':'white'}.png`,import.meta.url).href;});
 function loadHour(hour,source){
  const resolved=hourMoisture(hour);
  state.input={tempC:hour.tempC,rh:hour.rh,dewPointC:hour.dewPointC,pressurePa:hour.pressurePa,...resolved.basis};state.source={...source,warnings:resolved.warnings};state.revealed=false;

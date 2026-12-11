@@ -290,7 +290,7 @@ function fmtPct(rate) {
 // ---------------------------------------------------------------------------
 
 const state = {
-  theme: 'dark',
+  get theme() { return document.documentElement.dataset.theme; },
   layer: 'wet_manure',
   resolution: 'counties', // 'counties' | 'zctas'
   stateScope: 'ALL',
@@ -333,7 +333,6 @@ const state = {
 // DOM references
 const dom = {
   scopePill: document.getElementById('scope-pill'),
-  themeToggle: document.getElementById('theme-toggle'),
   layerSelect: document.getElementById('layer-select'),
   stateSelect: document.getElementById('state-select'),
   resCounties: document.getElementById('res-counties'),
@@ -1426,10 +1425,7 @@ function hitTestCanvas(clientX, clientY) {
 }
 
 function attachEvents() {
-  dom.themeToggle.addEventListener('click', () => {
-    state.theme = state.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = state.theme;
-    dom.themeToggle.textContent = state.theme === 'dark' ? 'Archive Light' : 'Instrument Dark';
+  window.addEventListener('atlas-theme-change', () => {
     renderLegend();
     drawMap();
     if (state.selectedCountyFips) renderSelectedInspector();
